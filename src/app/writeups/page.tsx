@@ -48,18 +48,18 @@ export default async function WriteupsPage({ searchParams }: { searchParams: Pro
             className={`rounded border px-3 py-1 ${t === tab ? "border-green-bright text-green-bright" : "border-line-strong text-fg-muted hover:text-fg"}`}>{t}</Link>
         ))}
       </nav>
-      <form role="search" className="mt-4 grid gap-3 sm:grid-cols-[1fr_10rem_10rem_auto]">
+      <form role="search" toolname="filter_writeups" tooldescription="Search and filter the Security Exile writeups library by text, category and difficulty." className="mt-4 grid gap-3 sm:grid-cols-[1fr_10rem_10rem_auto]">
         <input type="hidden" name="tab" value={tab} />
         {tag && <input type="hidden" name="tag" value={tag} />}
         <label htmlFor="q" className="sr-only">Search titles and tags</label>
-        <input id="q" name="q" defaultValue={q} placeholder="search titles and tags" className={inputCls} />
+        <input id="q" name="q" toolparamdescription="Words to find in writeup titles, or an exact tag" defaultValue={q} placeholder="search titles and tags" className={inputCls} />
         <label htmlFor="category" className="sr-only">Category</label>
-        <select id="category" name="category" defaultValue={category ?? ""} className={inputCls}>
+        <select id="category" name="category" toolparamdescription="Category, or empty for any" defaultValue={category ?? ""} className={inputCls}>
           <option value="">any category</option>
           {FOCUS_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <label htmlFor="level" className="sr-only">Level</label>
-        <select id="level" name="level" defaultValue={level ?? ""} className={inputCls}>
+        <select id="level" name="level" toolparamdescription="Difficulty level, or empty for any" defaultValue={level ?? ""} className={inputCls}>
           <option value="">any level</option>
           {DIFFICULTIES.map((d) => <option key={d} value={d}>{d}</option>)}
         </select>

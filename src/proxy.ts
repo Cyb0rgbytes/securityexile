@@ -1,5 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { acceptsMarkdown, markdownRouteFor } from "@/lib/agents/negotiate";
+import { HOME_LINK_HEADER } from "@/lib/agents/site";
 import { langFromPath } from "@/lib/i18n/path";
 import { SECRET_PHRASE } from "@/lib/profile/secrets";
 import { hostRedirect, hostRewrite } from "@/lib/site/hosts";
@@ -71,10 +73,19 @@ export default clerkMiddleware(
     // The root layout needs the language to put lang/dir on <html>; it can't read the pathname.
     requestHeaders.set("x-lang", langFromPath(holding ?? req.nextUrl.pathname));
     requestHeaders.set("Content-Security-Policy", csp);
-    const res = holding
-      ? NextResponse.rewrite(new URL(holding, req.url), { request: { headers: requestHeaders } })
+    // Markdown for Agents: public pages render as Markdown when the client prefers it.
+    const markdownRoute = holding ? null : markdownRouteFor(req.nextUrl.pathname);
+    const negotiable = markdownRoute !== null;
+    const markdown = negotiable && acceptsMarkdown(req.headers.get("accept")) ? markdownRoute : null;
+    const target = holding ?? markdown;
+    const res = target
+      ? NextResponse.rewrite(new URL(target, req.url), { request: { headers: requestHeaders } })
       : NextResponse.next({ request: { headers: requestHeaders } });
     res.headers.set("Content-Security-Policy", csp);
+    // A proxy Vary replaces the one Next sets, so repeat Next's list (no intercepting routes, so no next-url).
+    if (negotiable) res.headers.set("Vary", "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept");
+    // RFC 8288 pointers for agents: API catalog, OpenAPI, docs, AI catalog.
+    if (req.nextUrl.pathname === "/") res.headers.set("Link", HOME_LINK_HEADER);
     // Easter egg: for anyone who reads the response headers. See lib/profile/secrets.ts.
     res.headers.set("x-shinobi-scroll", SECRET_PHRASE.wiretap);
     return res;

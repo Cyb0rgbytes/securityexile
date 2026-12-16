@@ -7,6 +7,8 @@ import { clerkAppearance } from "@/lib/auth/appearance";
 import { getDict, type Lang } from "@/lib/i18n";
 import { SIGN_IN_URL, SIGN_UP_URL, usesAccountPortal } from "@/lib/auth/urls";
 import { APP_ORIGIN, SITE_ORIGIN } from "@/lib/site/hosts";
+import { AGENT_META } from "@/lib/agents/site";
+import { WebMcpTools } from "@/components/agents/WebMcpTools";
 import { FxProvider } from "@/lib/fx/FxProvider";
 import { fxInitScript } from "@/lib/fx/init-script";
 import { ShinobiBackdrop } from "@/components/fx/ShinobiBackdrop";
@@ -70,6 +72,8 @@ export const metadata: Metadata = {
   },
   description:
     "A cybersecurity learning community: writeups, walkthroughs and research by members, skill tracking, study teams and practice events.",
+  // Search for Agents: <meta name="agent:…"> tags advertising site search (docs/AGENT-READY.md).
+  other: Object.fromEntries(Object.entries(AGENT_META).map(([k, v]) => [`agent:${k}`, v])),
 };
 
 export const viewport: Viewport = {
@@ -113,6 +117,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <SkipLink label={dict.chrome.skip} />
             <ShinobiBackdrop />
             <CommandPalette commands={commandsFor(lang)} t={dict.chrome.palette} />
+            <WebMcpTools />
             <Header lang={lang} />
             <main id="main" className="flex-1">
               {children}

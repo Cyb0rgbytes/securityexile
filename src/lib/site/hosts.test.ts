@@ -31,6 +31,11 @@ describe("hostRedirect", () => {
     expect(go("https://securityexile.com/security")).toBeNull();
     expect(go("https://securityexile.com/robots.txt")).toBeNull();
   });
+  it("apex keeps the agent docs, auth.md and sitemap", () => {
+    for (const p of ["/agents", "/auth.md", "/sitemap.xml"]) expect(go(`https://securityexile.com${p}`)).toBeNull();
+    expect(go("https://securityexile.com/mcp")).toBe("https://app.securityexile.com/mcp");
+    expect(go("https://securityexile.com/api/v1/events")).toBe("https://app.securityexile.com/api/v1/events");
+  });
   it("apex sends app routes to the app, keeping path and query", () => {
     expect(go("https://securityexile.com/writeups?tag=web")).toBe("https://app.securityexile.com/writeups?tag=web");
     expect(go("https://securityexile.com/events/x")).toBe("https://app.securityexile.com/events/x");
