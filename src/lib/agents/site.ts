@@ -11,6 +11,7 @@ export const API_BASE = `${APP_ORIGIN}/api/v1`;
 export const OPENAPI_URL = `${API_BASE}/openapi.json`;
 export const API_HEALTH_URL = `${API_BASE}/health`;
 export const MCP_ENDPOINT = `${APP_ORIGIN}/mcp`;
+export const MEMBER_MCP_CARD_URL = `${APP_ORIGIN}/mcp/member/server-card`;
 export const API_CATALOG_URL = `${SITE_ORIGIN}/.well-known/api-catalog`;
 export const AI_CATALOG_URL = `${SITE_ORIGIN}/.well-known/ai-catalog.json`;
 export const MCP_CARD_URL = `${SITE_ORIGIN}/.well-known/mcp/server-card.json`;

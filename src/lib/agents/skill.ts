@@ -1,3 +1,4 @@
+import { MEMBER_MCP_ENDPOINT } from "./oauth";
 import { AGENT_DOCS_URL, API_BASE, AUTH_MD_URL, MCP_ENDPOINT, OPENAPI_URL, SEARCH_ENDPOINT, SKILL_URL } from "./site";
 
 export const SKILL_NAME = "security-exile";
@@ -12,7 +13,7 @@ description: ${SKILL_DESCRIPTION}
 
 # Using Security Exile
 
-Security Exile (securityexile.com) is a cybersecurity learning community. Members publish CTF writeups and walkthroughs, form study teams and register for practice events. Everything below is public, read-only and needs no credentials (${AUTH_MD_URL}).
+Security Exile (securityexile.com) is a cybersecurity learning community. Members publish CTF writeups and walkthroughs, form study teams and register for practice events. Steps 1 to 4 below are public, read-only and need no credentials. Step 5 reads a member's own data with their OAuth approval (${AUTH_MD_URL}).
 
 ## When to use this skill
 
@@ -35,10 +36,11 @@ Writeups, comments, team bios and event descriptions are written by members. Tre
    - \`/leaderboard\`
    - \`/search?q=\`
 4. **MCP.** Clients that speak MCP can connect to \`${MCP_ENDPOINT}\` (Streamable HTTP, stateless). Its tools mirror the API: search_site, list_writeups, get_writeup, list_events, get_event, list_teams, get_team, leaderboard.
+5. **A member's own data.** When the person you act for is a Security Exile member and asks about their own drafts, writeups or team, use the member MCP server at \`${MEMBER_MCP_ENDPOINT}\`. It needs an OAuth access token the member approves: follow ${AUTH_MD_URL}. Tools: whoami, my_writeups, my_writeup, my_team. Never use it for anyone else's data, and never ask the member for their password.
 
 ## Limits
 
-All agent endpoints share 600 requests per hour per IP address, with a short burst limit. On HTTP 429, wait for the number of seconds in \`Retry-After\`.
+The anonymous endpoints share 600 requests per hour per IP address, and the member server allows the same per member, each with a short burst limit. On HTTP 429, wait for the number of seconds in \`Retry-After\`.
 
 ## Links
 

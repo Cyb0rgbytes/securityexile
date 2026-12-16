@@ -37,7 +37,13 @@ export function parseBody(raw: string): { ok: true; msg: unknown } | { ok: false
   }
 }
 
-export async function handleMcp(msg: unknown, tools: Record<string, McpTool>, version: string): Promise<McpReply> {
+/** Thrown by a tool to report a user-facing failure as an `isError` result, not an internal error. */
+export class McpToolError extends Error {}
+
+/** Per-server text: the public server uses the defaults, the member server its own. */
+export type McpServerOptions = { name?: string; title?: string; instructions?: string; notFound?: string };
+
+export async function handleMcp(msg: unknown, tools: Record<string, McpTool>, version: string, opts: McpServerOptions = {}): Promise<McpReply> {
   if (Array.isArray(msg)) return fail(null, INVALID_REQUEST, "Batch requests are not supported", 400);
   if (!msg || typeof msg !== "object") return fail(null, INVALID_REQUEST, "Invalid request", 400);
   const m = msg as { jsonrpc?: unknown; id?: unknown; method?: unknown; params?: unknown };
@@ -56,8 +62,8 @@ export async function handleMcp(msg: unknown, tools: Record<string, McpTool>, ve
       return ok(id, {
         protocolVersion: SUPPORTED_PROTOCOL_VERSIONS.includes(asked) ? asked : SUPPORTED_PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { ...SERVER_INFO, version },
-        instructions: MCP_INSTRUCTIONS,
+        serverInfo: { name: opts.name ?? SERVER_INFO.name, title: opts.title ?? SERVER_INFO.title, version },
+        instructions: opts.instructions ?? MCP_INSTRUCTIONS,
       });
     }
     case "ping":
@@ -79,8 +85,9 @@ export async function handleMcp(msg: unknown, tools: Record<string, McpTool>, ve
       if (!parsed.ok) return ok(id, text(`Invalid arguments: ${parsed.error}`, true));
       try {
         const data = await t.run(parsed.data);
-        return ok(id, data === null ? text("Not found, or not public.", true) : text(JSON.stringify(data, null, 2)));
-      } catch {
+        return ok(id, data === null ? text(opts.notFound ?? "Not found, or not public.", true) : text(JSON.stringify(data, null, 2)));
+      } catch (e) {
+        if (e instanceof McpToolError) return ok(id, text(e.message, true));
         return fail(id, INTERNAL_ERROR, "Internal error");
       }
     }

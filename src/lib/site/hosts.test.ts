@@ -34,6 +34,7 @@ describe("hostRedirect", () => {
   it("apex keeps the agent docs, auth.md and sitemap", () => {
     for (const p of ["/agents", "/auth.md", "/sitemap.xml"]) expect(go(`https://securityexile.com${p}`)).toBeNull();
     expect(go("https://securityexile.com/mcp")).toBe("https://app.securityexile.com/mcp");
+    expect(go("https://securityexile.com/mcp/member")).toBe("https://app.securityexile.com/mcp/member");
     expect(go("https://securityexile.com/api/v1/events")).toBe("https://app.securityexile.com/api/v1/events");
   });
   it("apex sends app routes to the app, keeping path and query", () => {
