@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handleMcp, parseBody, type McpTool } from "./mcp";
+import { handleMcp, McpToolError, parseBody, type McpTool } from "./mcp";
 
 const echo: McpTool = {
   description: "Echo a word",
@@ -54,5 +54,20 @@ describe("handleMcp", () => {
     const p = parseBody("{nope");
     expect(p.ok).toBe(false);
     if (!p.ok) expect(p.reply.body?.error?.code).toBe(-32700);
+  });
+
+  it("uses per-server text when given", async () => {
+    const opts = { name: "member", title: "Member", instructions: "Own data only.", notFound: "Not yours." };
+    const init = await handleMcp({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, tools, "1", opts);
+    expect(init.body?.result).toMatchObject({ serverInfo: { name: "member", title: "Member" }, instructions: "Own data only." });
+    const miss = await handleMcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "echo", arguments: { word: "missing" } } }, tools, "1", opts);
+    expect(miss.body?.result).toMatchObject({ isError: true, content: [{ text: "Not yours." }] });
+  });
+
+  it("reports McpToolError as a tool error, anything else as an internal error", async () => {
+    const throwing = (e: Error): McpTool => ({ ...echo, run: async () => { throw e; } });
+    const run = (t: McpTool) => handleMcp({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "x", arguments: { word: "a" } } }, { x: t }, "1");
+    expect((await run(throwing(new McpToolError("Finish onboarding")))).body?.result).toMatchObject({ isError: true, content: [{ text: "Finish onboarding" }] });
+    expect((await run(throwing(new Error("db down")))).body?.error?.code).toBe(-32603);
   });
 });
