@@ -62,6 +62,8 @@ export const LIMITS = {
   writeupSave: { max: 120, windowSec: 3600 },
   /** Easter-egg phrases are submitted blind, so this is the brute-force budget. */
   secretRedeem: { max: 20, windowSec: 3600, strict: true },
+  /** Anonymous agent reads (API, MCP, search, Markdown pages), per IP. */
+  agentRead: { max: 600, windowSec: 3600 },
 } as const satisfies Record<string, Limit>;
 
 /** Unpublished writeups a member may keep (each row can be up to ~2 MB with its rendered HTML). */
