@@ -11,6 +11,7 @@ const PAGES: (SearchHit & { keywords: string })[] = [
   { title: "Events board", url: `${APP_ORIGIN}/events`, summary: "Live, upcoming and past CTF and community events.", keywords: "events ctf competitions calendar board" },
   { title: "Teams", url: `${APP_ORIGIN}/teams`, summary: "Study teams with captains, co-captains, members and reserves.", keywords: "teams study squads join" },
   { title: "Leaderboard", url: `${APP_ORIGIN}/leaderboard`, summary: "Member and team XP standings, plus seasonal boards.", keywords: "leaderboard ranks xp standings seasons" },
+  { title: "Threat intel", url: `${APP_ORIGIN}/threatintel`, summary: "Threat actor profiles: targets, ATT&CK techniques, malware and defenses.", keywords: "threat intelligence actors adversaries apt groups ransomware mitre att&ck" },
   { title: "Terms of Use and Acceptable Use Policy", url: `${SITE_ORIGIN}/terms`, summary: "The rules for using Security Exile, its events, CTF arena and labs.", keywords: "terms acceptable use policy aup rules legal" },
   { title: "Privacy Policy", url: `${SITE_ORIGIN}/privacy`, summary: "What Security Exile collects, why, and your rights.", keywords: "privacy data gdpr personal policy legal" },
   { title: "CTF rules", url: `${SITE_ORIGIN}/rules`, summary: "Rules for Security Exile CTF events.", keywords: "ctf rules fair play flag sharing" },

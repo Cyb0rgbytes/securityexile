@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { apexUrl, APP_ORIGIN } from "@/lib/site/hosts";
+import { ACTORS } from "@/lib/threatintel/actors";
 
 /** sitemaps.org caps one file at 50,000 URLs. */
 export const MAX_URLS = 50_000;
@@ -7,7 +8,7 @@ export const MAX_URLS = 50_000;
 /** Bilingual apex pages: each lists its Arabic twin as an alternate. */
 const APEX_PAGES = ["/", "/security", "/terms", "/privacy", "/rules"];
 const BILINGUAL = new Set(["/", "/terms", "/privacy", "/rules"]);
-const APP_PAGES = ["/writeups", "/events", "/teams", "/leaderboard", "/leaderboard/seasons"];
+const APP_PAGES = ["/writeups", "/events", "/teams", "/leaderboard", "/leaderboard/seasons", "/threatintel"];
 
 export type SitemapInput = {
   writeups: { handle: string; slug: string; updatedAt: Date }[];
@@ -27,6 +28,7 @@ export function buildSitemap(d: SitemapInput): MetadataRoute.Sitemap {
   });
   const app: MetadataRoute.Sitemap = APP_PAGES.map((p) => ({ url: `${APP_ORIGIN}${p}`, changeFrequency: "daily" as const }));
   const items: MetadataRoute.Sitemap = [
+    ...ACTORS.map((a) => ({ url: `${APP_ORIGIN}/threatintel/${a.slug}`, changeFrequency: "monthly" as const })),
     ...d.writeups.map((w) => ({ url: `${APP_ORIGIN}/w/${w.handle}/${w.slug}`, lastModified: w.updatedAt, changeFrequency: "weekly" as const })),
     ...d.events.map((e) => ({ url: `${APP_ORIGIN}/events/${e.slug}`, changeFrequency: "weekly" as const })),
     ...d.teams.map((t) => ({ url: `${APP_ORIGIN}/teams/${t.tag}`, changeFrequency: "weekly" as const })),

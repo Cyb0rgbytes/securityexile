@@ -59,7 +59,7 @@ export const en = {
     skip: "Skip to content",
     mainNav: "Main",
     /** Keyed by NAV's ids (src/lib/site/nav.ts). */
-    nav: { writeups: "Writeups", teams: "Teams", events: "Events", ranks: "Ranks" },
+    nav: { writeups: "Writeups", teams: "Teams", events: "Events", ranks: "Ranks", threatIntel: "Threat intel" },
     menu: "Menu",
     signIn: "sign in",
     join: "join",
