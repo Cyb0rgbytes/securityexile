@@ -17,6 +17,7 @@ describe("buildSitemap", () => {
       "https://securityexile.com", "https://securityexile.com/ar", "https://securityexile.com/ar/privacy", "https://securityexile.com/security",
       "https://app.securityexile.com/writeups", "https://app.securityexile.com/leaderboard/seasons",
       "https://app.securityexile.com/w/neo/sqli-101", "https://app.securityexile.com/events/dfir-cup", "https://app.securityexile.com/teams/NULL",
+      "https://app.securityexile.com/threatintel", "https://app.securityexile.com/threatintel/lazarus-group",
     ]));
     expect(new Set(urls).size).toBe(urls.length);
   });

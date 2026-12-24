@@ -59,7 +59,7 @@ export const ar: Dict = {
   chrome: {
     skip: "انتقل إلى المحتوى",
     mainNav: "التنقل الرئيسي",
-    nav: { writeups: "الحلول", teams: "الفرق", events: "الفعاليات", ranks: "الترتيب" },
+    nav: { writeups: "الحلول", teams: "الفرق", events: "الفعاليات", ranks: "الترتيب", threatIntel: "استخبارات التهديدات" },
     menu: "القائمة",
     signIn: "تسجيل الدخول",
     join: "انضم",

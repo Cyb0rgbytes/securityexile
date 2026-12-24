@@ -28,11 +28,11 @@ export function Header({ lang }: { lang: Lang }) {
           </span>
         </Link>
 
-        <nav aria-label={t.mainNav} className="ms-auto hidden md:block">
+        <nav aria-label={t.mainNav} className="ms-auto hidden lg:block">
           <NavLinks items={items} />
         </nav>
 
-        <div className="ms-auto flex items-center gap-2 sm:gap-3 md:ms-2">
+        <div className="ms-auto flex items-center gap-2 sm:gap-3 lg:ms-2">
           <PaletteButton label={t.palette.open} />
           <div className="hidden sm:block">
             <FxToggle t={t.fx} />

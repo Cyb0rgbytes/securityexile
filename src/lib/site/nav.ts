@@ -7,6 +7,7 @@ export const NAV = [
   { id: "teams", href: "/teams" },
   { id: "events", href: "/events" },
   { id: "ranks", href: "/leaderboard" },
+  { id: "threatIntel", href: "/threatintel" },
 ] as const;
 
 export type NavItem = { href: string; label: string };

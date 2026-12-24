@@ -40,7 +40,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
 export function MobileNav({ items, t }: { items: NavItem[]; t: Pick<Dict["chrome"], "menu" | "mainNav" | "fx"> }) {
   const pathname = usePathname();
   return (
-    <details key={pathname} className="group md:hidden">
+    <details key={pathname} className="group lg:hidden">
       <summary
         className="notch notch-sm flex cursor-pointer list-none items-center gap-2 px-2.5 py-1.5 font-display text-xs font-semibold text-fg shadow-[inset_0_0_0_1px_var(--se-line-strong)] [&::-webkit-details-marker]:hidden"
         aria-label={t.menu}
