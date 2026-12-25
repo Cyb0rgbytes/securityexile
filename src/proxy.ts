@@ -17,6 +17,8 @@ const isDev = process.env.NODE_ENV === "development";
 // instance on clerk.securityexile.com, see docs/DOMAINS.md), avatars on
 // img.clerk.com, and Cloudflare Turnstile for bot protection on sign-up.
 const CLERK_FAPI = "https://*.clerk.accounts.dev https://clerk.securityexile.com";
+// Clerk Protect (bot detection on sign-in) probes per-instance hosts, some on other ports.
+const CLERK_PROTECT = "https://*.protect.clerk.com https://*.client.protect.clerk.com:*";
 const TURNSTILE = "https://challenges.cloudflare.com";
 const FILES = "https://files.securityexile.com";
 
@@ -38,7 +40,7 @@ function contentSecurityPolicy(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: https://img.clerk.com ${FILES}`,
     "font-src 'self'",
-    `connect-src 'self'${isDev ? " ws:" : ""} ${CLERK_FAPI}`,
+    `connect-src 'self'${isDev ? " ws:" : ""} ${CLERK_FAPI} ${CLERK_PROTECT}`,
     `frame-src ${TURNSTILE}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
