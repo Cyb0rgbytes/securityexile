@@ -19,8 +19,8 @@ export function CallToAction({ t }: { t: Dict }) {
             <NeonButton href="/sign-up" prefetch={false} variant="danger">
               {t.cta.create}
             </NeonButton>
-            <NeonButton href="/writeups" prefetch={false} variant="ghost">
-              {t.cta.read}
+            <NeonButton href="/threatintel" prefetch={false} variant="ghost">
+              {t.threatIntel.open}
             </NeonButton>
             <NeonButton href={DISCORD_INVITE_URL} variant="ghost">
               {t.cta.discord}
