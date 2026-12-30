@@ -59,7 +59,7 @@ function landing(lang: Lang): string {
       items,
       `## ${d.cta.headline.join(" ")}`,
       d.cta.body,
-      `- [${d.hero.browse}](${APP_ORIGIN}/writeups)\n- [${d.cta.create}](${APP_ORIGIN}/sign-up)\n- [${d.footer.terms}](${apexUrl(lang === "ar" ? "/ar/terms" : "/terms")})\n- [${d.footer.privacy}](${apexUrl(lang === "ar" ? "/ar/privacy" : "/privacy")})\n- [${d.footer.disclosure}](${SITE_ORIGIN}/security)`,
+      `- [${d.threatIntel.open}](${APP_ORIGIN}/threatintel)\n- [${d.cta.create}](${APP_ORIGIN}/sign-up)\n- [${d.footer.terms}](${apexUrl(lang === "ar" ? "/ar/terms" : "/terms")})\n- [${d.footer.privacy}](${apexUrl(lang === "ar" ? "/ar/privacy" : "/privacy")})\n- [${d.footer.disclosure}](${SITE_ORIGIN}/security)`,
     ].join("\n\n") +
     "\n"
   );

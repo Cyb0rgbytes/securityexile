@@ -12,7 +12,6 @@ export const en = {
     headline: ["Learn security", "by doing."],
     tagline: "Write it up. Level up.",
     body: "A knowledge base written by its members: walkthroughs, research notes and writeups, from first steps to advanced tradecraft. Track your skills, form study teams, and practise together in CTFs when you want to.",
-    browse: "Browse writeups",
     join: "Join the community",
   },
   nextEvent: {
@@ -49,7 +48,6 @@ export const en = {
     headline: ["Start learning.", "Then teach someone."],
     body: "Sign in with Discord or GitHub, claim a handle, and your dossier starts filling in.",
     create: "Create account",
-    read: "Read a writeup",
     discord: "Join the Discord",
     crestAlt: "Security Exile crest: a falcon with a fingerprint in the colours of the UAE flag",
   },
