@@ -18,6 +18,7 @@ describe("buildSitemap", () => {
       "https://app.securityexile.com/writeups", "https://app.securityexile.com/leaderboard/seasons",
       "https://app.securityexile.com/w/neo/sqli-101", "https://app.securityexile.com/events/dfir-cup", "https://app.securityexile.com/teams/NULL",
       "https://app.securityexile.com/threatintel", "https://app.securityexile.com/threatintel/lazarus-group",
+      "https://app.securityexile.com/threatintel/hunts", "https://app.securityexile.com/threatintel/hunts/th-001-encoded-or-obfuscated-powershell",
     ]));
     expect(new Set(urls).size).toBe(urls.length);
   });

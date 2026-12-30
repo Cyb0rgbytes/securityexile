@@ -52,6 +52,13 @@ export const ACTORS: Actor[] = [
       { title: "Log and restrict PowerShell", detail: "Turn on script block logging and alert on encoded commands." },
       { title: "Keep offline backups", detail: "Wipers destroy whatever they can reach, so test restoring from a copy they can't." },
     ],
+    hunts: [
+      { id: "TH-002", technique: "T1566.001", why: "Sends phishing emails with malicious Word documents." },
+      { id: "TH-003", technique: "T1218.005", why: "Runs HTML pages downloaded by its lure documents with mshta.exe." },
+      { id: "TH-006", technique: "T1053.005", why: "Uses schtasks to keep running its scripts, including a dropped VBS payload." },
+      { id: "TH-007", technique: "T1547.001", why: "Adds Registry Run keys so its malware starts again at logon." },
+      { id: "TH-005", technique: "T1543.003", why: "Several of its malware families install themselves as new services." },
+    ],
     sources: [
       mitre("G0032", "Lazarus Group"),
       mitre("C0022", "Operation Dream Job"),
@@ -97,6 +104,11 @@ export const ACTORS: Actor[] = [
       { title: "Verify every help-desk reset", detail: "Call back on a known number before resetting a password or MFA device." },
       { title: "Allow only approved remote access tools", detail: "Block and alert on the rest." },
       { title: "Protect your hypervisors", detail: "Limit who can reach vCenter and ESXi, and require MFA there." },
+    ],
+    hunts: [
+      { id: "TH-015", technique: "T1021.001", why: "Moves between systems over RDP." },
+      { id: "TH-013", technique: "T1016", why: "Runs built-in commands such as ping and nltest to map the network." },
+      { id: "TH-008", technique: "T1098", why: "Adds accounts to the ESX Admins group to get full rights in vSphere." },
     ],
     sources: [
       mitre("G1015", "Scattered Spider"),
@@ -147,6 +159,12 @@ export const ACTORS: Actor[] = [
       { title: "Control software updates", detail: "Test vendor updates before rollout and restrict what update servers can reach." },
       { title: "Rehearse a full rebuild", detail: "Practice restoring from offline backups, including domain controllers." },
     ],
+    hunts: [
+      { id: "TH-021", technique: "T1490", why: "Deletes shadow copies with vssadmin and the backup catalog with wbadmin, using its Prestige ransomware." },
+      { id: "TH-009", technique: "T1003.001", why: "Dumps Windows credentials from memory with comsvcs.dll and a modified Mimikatz." },
+      { id: "TH-002", technique: "T1566.001", why: "Emails malicious Office files and gets people to enable their macros." },
+      { id: "TH-006", technique: "T1053.005", why: "Its SHARPIVORY dropper uses scheduled tasks to stay on a machine." },
+    ],
     sources: [
       mitre("G0034", "Sandworm Team"),
       mitre("C0028", "2015 Ukraine Electric Power Attack"),
@@ -195,6 +213,13 @@ export const ACTORS: Actor[] = [
       { title: "Patch edge devices quickly", detail: "Prioritize VPNs, firewalls and remote access gateways." },
       { title: "Hunt for misuse of built-in tools", detail: "Alert on unusual use of ntdsutil, netsh port proxies and PowerShell." },
       { title: "Send logs off the device", detail: "Central logs help you find quiet, long-running access." },
+    ],
+    hunts: [
+      { id: "TH-013", technique: "T1069.002", why: "Runs net group and ipconfig to learn about the domain and network." },
+      { id: "TH-015", technique: "T1021.001", why: "Reaches domain controllers over RDP with a compromised domain admin account." },
+      { id: "TH-004", technique: "T1140", why: "Decodes Base64 payloads with certutil." },
+      { id: "TH-009", technique: "T1003.001", why: "Tries to read hashed credentials from LSASS memory." },
+      { id: "TH-016", technique: "T1685.005", why: "Selectively clears Windows event logs to hide the intrusion." },
     ],
     sources: [
       mitre("G1017", "Volt Typhoon"),
@@ -245,6 +270,13 @@ export const ACTORS: Actor[] = [
       { title: "Constrain PowerShell", detail: "Limit it for ordinary users and turn on script block logging." },
       { title: "Be wary of known senders too", detail: "The group sends phishing from compromised partner accounts." },
     ],
+    hunts: [
+      { id: "TH-002", technique: "T1566.001", why: "Emails Word documents with malicious macros, sometimes from compromised accounts." },
+      { id: "TH-001", technique: "T1059.001", why: "Runs PowerShell, including scripts it decodes from Base64." },
+      { id: "TH-003", technique: "T1218.005", why: "Starts its POWERSTATS payload with mshta.exe." },
+      { id: "TH-009", technique: "T1003.001", why: "Dumps credentials with Mimikatz and procdump64.exe." },
+      { id: "TH-007", technique: "T1547.001", why: "Adds a Registry Run key to stay on the machine." },
+    ],
     sources: [
       mitre("G0069", "MuddyWater"),
       { title: "CISA advisory AA22-055A: Iranian government-sponsored actors", url: "https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-055a" },
@@ -291,6 +323,13 @@ export const ACTORS: Actor[] = [
       { title: "Protect build and signing systems", detail: "Restrict access and check releases for unexpected changes." },
       { title: "Protect LSASS", detail: "Turn on Credential Guard and alert on memory dumping." },
     ],
+    hunts: [
+      { id: "TH-004", technique: "T1197", why: "Downloads payloads with BITSAdmin and certutil." },
+      { id: "TH-009", technique: "T1003.001", why: "Dumps password hashes from memory with tools such as Mimikatz and ProcDump." },
+      { id: "TH-005", technique: "T1543.003", why: "Created a Windows service, StorSyncSvc, to keep Cobalt Strike running." },
+      { id: "TH-016", technique: "T1685.005", why: "Clears Windows security and system events to remove its traces." },
+      { id: "TH-013", technique: "T1087.002", why: "Lists domain administrators with built-in net commands." },
+    ],
     sources: [mitre("G0096", "APT41"), mitre("C0017", "C0017"), mitre("C0040", "APT41 DUST")],
   },
   {
@@ -333,6 +372,13 @@ export const ACTORS: Actor[] = [
       { title: "Block unknown USB devices", detail: "Treat unexpected USB sticks and gifts in the mail as hostile." },
       { title: "Watch for look-alike domains", detail: "Get software from the vendor's own site, not from ads or emailed links." },
       { title: "Harden ESXi", detail: "Restrict management access and keep offline copies of virtual machines." },
+    ],
+    hunts: [
+      { id: "TH-002", technique: "T1566.001", why: "Emails malicious Word and Excel files." },
+      { id: "TH-003", technique: "T1218.005", why: "Runs VBScript through mshta.exe." },
+      { id: "TH-004", technique: "T1140", why: "Decodes a malicious PowerShell script with certutil." },
+      { id: "TH-011", technique: "T1558.003", why: "Runs Invoke-Kerberoast to get service account credentials." },
+      { id: "TH-013", technique: "T1069.002", why: "Lists domain admins with net group and checks user sessions with quser." },
     ],
     sources: [
       mitre("G0046", "FIN7"),
@@ -379,6 +425,13 @@ export const ACTORS: Actor[] = [
       { title: "Audit mailbox forwarding rules", detail: "Alert on new rules that send mail outside your organization." },
       { title: "Control browser extensions", detail: "Allow only the ones you've approved." },
       { title: "Verify interview and paper requests", detail: "Confirm the sender through a separate channel before opening documents." },
+    ],
+    hunts: [
+      { id: "TH-002", technique: "T1566.001", why: "Sends phishing emails with Word and Excel attachments." },
+      { id: "TH-003", technique: "T1218.005", why: "Runs malicious scripts with mshta.exe." },
+      { id: "TH-009", technique: "T1003.001", why: "Collects credentials with Mimikatz and ProcDump." },
+      { id: "TH-006", technique: "T1053.005", why: "Creates scheduled tasks, one of them posing as a Chrome updater." },
+      { id: "TH-007", technique: "T1547.001", why: "Changes the RunOnce registry key so its scripts start again." },
     ],
     sources: [
       mitre("G0094", "Kimsuky"),

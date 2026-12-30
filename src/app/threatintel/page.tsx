@@ -30,6 +30,7 @@ export default async function ThreatIntelPage({ searchParams }: Props) {
     <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
       <CursorHeading level={1} prompt="#">threat intel</CursorHeading>
       <p className="mt-4 max-w-xl text-fg/80 sm:text-lg">Know who you&apos;re up against. {description}</p>
+      <Link href="/threatintel/hunts" className="mt-3 inline-block py-1 text-green hover:text-green-bright">Browse the threat hunts <span aria-hidden="true">→</span></Link>
 
       {/* A filtered view goes straight to its results. */}
       {!filtered && (

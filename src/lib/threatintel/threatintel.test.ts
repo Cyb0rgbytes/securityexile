@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ACTORS } from "./actors";
 import { filterActors, findActor, parseActorFilter, techniqueUrl } from "./filter";
+import { actorsFor, findHunt, HUNTS, huntsFor, uncoveredTechniques } from "./hunts";
 
 const slugs = (f: Parameters<typeof filterActors>[0]) => filterActors(f).map((a) => a.slug);
 
@@ -20,6 +21,38 @@ describe("actor data", () => {
     expect(new Set(a.techniques.map((t) => t.id)).size).toBe(a.techniques.length);
     for (const list of [a.motivations, a.sectors, a.overview, a.timeline, a.techniques, a.tools, a.defenses]) expect(list.length).toBeGreaterThan(0);
     for (const size of ["thumb", "560", "1100", "wide"]) expect(existsSync(`public/assets/actors/${a.slug}-${size}.webp`)).toBe(true);
+  });
+});
+
+describe("hunt data", () => {
+  it("has unique ids and slugs", () => {
+    expect(HUNTS.length).toBeGreaterThan(0);
+    expect(new Set(HUNTS.map((h) => h.id)).size).toBe(HUNTS.length);
+    expect(new Set(HUNTS.map((h) => h.slug)).size).toBe(HUNTS.length);
+  });
+
+  it.each(HUNTS)("$id is complete", (h) => {
+    expect(h.slug).toMatch(/^th-\d{3}-[a-z0-9-]+$/);
+    expect(["low", "medium", "high", "critical"]).toContain(h.severity);
+    for (const t of h.techniques) expect(t.id).toMatch(/^T\d{4}(\.\d{3})?$/);
+    for (const s of [h.title, h.tactic, h.hypothesis, h.queries.qradar_aql, h.queries.elastic_kql]) expect(s).toBeTruthy();
+    for (const list of [h.techniques, h.dataSources.qradar, h.dataSources.elastic, h.triage, h.falsePositives]) expect(list.length).toBeGreaterThan(0);
+  });
+
+  it.each(ACTORS)("$name lists hunts that cover the matched technique", (a) => {
+    expect(a.hunts.length).toBeGreaterThan(0);
+    expect(a.hunts.length).toBeLessThanOrEqual(5);
+    expect(new Set(a.hunts.map((m) => m.id)).size).toBe(a.hunts.length);
+    expect(huntsFor(a)).toHaveLength(a.hunts.length);
+    for (const m of huntsFor(a)) expect(m.hunt.techniques.map((t) => t.id)).toContain(m.technique);
+  });
+
+  it("links hunts and actors both ways, and lists what isn't covered", () => {
+    expect(actorsFor(findHunt("th-021-shadow-copy-and-backup-deletion")!).map((m) => m.actor.slug)).toEqual(["sandworm-team"]);
+    expect(findHunt("nope")).toBeUndefined();
+    const lazarus = uncoveredTechniques(findActor("lazarus-group")!).map((t) => t.id);
+    expect(lazarus).toContain("T1485");
+    expect(lazarus).not.toContain("T1566.001");
   });
 });
 
