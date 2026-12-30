@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AppLink } from "./AppLink";
 
 type Variant = "primary" | "danger" | "ghost";
 
@@ -19,14 +20,15 @@ interface Props {
   children: ReactNode;
   variant?: Variant;
   className?: string;
-  /** Pass false on apex pages for links into the app (see isApexPath in lib/site/hosts.ts). */
-  prefetch?: false;
+  /** Set on apex pages for links into the app (see AppLink). */
+  toApp?: boolean;
 }
 
-export function NeonButton({ href, children, variant = "primary", className = "", prefetch }: Props) {
+export function NeonButton({ href, children, variant = "primary", className = "", toApp = false }: Props) {
+  const Anchor = toApp ? AppLink : Link;
   return (
-    <Link href={href} prefetch={prefetch} className={`${base} ${variants[variant]} ${className}`}>
+    <Anchor href={href} className={`${base} ${variants[variant]} ${className}`}>
       {children}
-    </Link>
+    </Anchor>
   );
 }

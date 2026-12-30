@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { CursorHeading } from "@/components/fx/CursorHeading";
+import { AppLink } from "@/components/ui/AppLink";
 import type { Dict } from "@/lib/i18n";
 
 /** Decorative kanji per feature, in dictionary order (lead first). */
@@ -33,13 +33,12 @@ export function FeatureGrid({ t }: { t: Dict }) {
           </span>
           <h3 className="mt-6 font-display text-2xl font-semibold tracking-tight text-fg lg:text-3xl">{lead.title}</h3>
           <p className="mt-3 max-w-md leading-relaxed text-fg-muted">{lead.body}</p>
-          <Link
+          <AppLink
             href="/writeups"
-            prefetch={false}
             className="relative mt-8 inline-block font-display text-sm font-semibold text-green-bright underline decoration-green/40 underline-offset-4 hover:decoration-green-bright"
           >
             {lead.link}
-          </Link>
+          </AppLink>
         </li>
 
         {items.map((f, i) => (

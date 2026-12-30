@@ -27,8 +27,9 @@ export const LABS_HOST = "labs.securityexile.com";
 const APEX_PATHS = [/^\/$/, /^\/(security|terms|privacy|rules|ar|agents)\/?$/, /^\/ar\/(terms|privacy|rules)\/?$/, /^\/(robots\.txt|sitemap\.xml|auth\.md|icon\.png|apple-icon\.png|opengraph-image.*)$/, /^\/__clerk(\/|$)/];
 
 /**
- * Whether the apex serves this path. Links from these pages into the app must not prefetch:
- * they redirect to the other host, and connect-src blocks the fetch. Clicking them works.
+ * Whether the apex serves this path. Links from these pages into the app must be plain
+ * ones (AppLink): next/link fetches first, the fetch is redirected to the other host, and
+ * connect-src blocks it.
  */
 export function isApexPath(pathname: string): boolean {
   return APEX_PATHS.some((re) => re.test(pathname));

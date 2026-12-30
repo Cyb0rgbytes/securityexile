@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AppLink } from "@/components/ui/AppLink";
 import type { Dict } from "@/lib/i18n";
 import { isApexPath } from "@/lib/site/hosts";
 import type { NavItem } from "@/lib/site/nav";
@@ -11,26 +12,26 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The nav leads into the app, so it can't prefetch from pages on the apex (see isApexPath). */
-const prefetchFrom = (pathname: string) => (isApexPath(pathname) ? false : undefined);
+/** The nav leads into the app, which is another host for pages on the apex. */
+const linkFrom = (pathname: string) => (isApexPath(pathname) ? AppLink : Link);
 
 /** Desktop nav: a slash draws under the hovered and the current link. Labels arrive translated. */
 export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const NavLink = linkFrom(pathname);
   return (
     <ul className="flex items-center gap-1 font-display text-sm font-medium">
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
           <li key={item.href}>
-            <Link
+            <NavLink
               href={item.href}
-              prefetch={prefetchFrom(pathname)}
               aria-current={active ? "page" : undefined}
               className={`slash-link block px-3 py-2 tracking-wide transition-colors hover:text-fg ${active ? "text-fg" : "text-fg-muted"}`}
             >
               {item.label}
-            </Link>
+            </NavLink>
           </li>
         );
       })}
@@ -44,6 +45,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
  */
 export function MobileNav({ items, t }: { items: NavItem[]; t: Pick<Dict["chrome"], "menu" | "mainNav" | "fx"> }) {
   const pathname = usePathname();
+  const NavLink = linkFrom(pathname);
   return (
     <details key={pathname} className="group lg:hidden">
       <summary
@@ -65,15 +67,14 @@ export function MobileNav({ items, t }: { items: NavItem[]; t: Pick<Dict["chrome
             const active = isActive(pathname, item.href);
             return (
               <li key={item.href} className="border-b border-line last:border-0">
-                <Link
+                <NavLink
                   href={item.href}
-                  prefetch={prefetchFrom(pathname)}
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center justify-between py-3 ${active ? "text-green-bright" : "text-fg"}`}
                 >
                   {item.label}
                   {active && <span aria-hidden="true" className="h-0.5 w-6 -skew-x-[35deg] bg-red" />}
-                </Link>
+                </NavLink>
               </li>
             );
           })}

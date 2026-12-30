@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { CursorHeading } from "@/components/fx/CursorHeading";
 import { ActorImage } from "@/components/threatintel/ActorImage";
+import { AppLink } from "@/components/ui/AppLink";
 import { NeonButton } from "@/components/ui/NeonButton";
 import type { Dict } from "@/lib/i18n";
 import { ACTORS } from "@/lib/threatintel/actors";
@@ -16,14 +16,14 @@ export function ThreatIntel({ t }: { t: Dict }) {
         <p className="mt-5 font-display text-xl font-semibold text-balance text-fg sm:text-2xl">{t.threatIntel.lead}</p>
         <p className="mt-3 max-w-md leading-relaxed text-fg-muted">{t.threatIntel.body}</p>
         <div className="mt-7">
-          <NeonButton href="/threatintel" prefetch={false}>{t.threatIntel.open}</NeonButton>
+          <NeonButton href="/threatintel" toApp>{t.threatIntel.open}</NeonButton>
         </div>
       </div>
 
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {ACTORS.slice(0, 4).map((actor) => (
           <li key={actor.slug}>
-            <Link href={`/threatintel/${actor.slug}`} prefetch={false} className="notch group relative block aspect-square overflow-hidden bg-bg-raised sm:aspect-[1/2]">
+            <AppLink href={`/threatintel/${actor.slug}`} className="notch group relative block aspect-square overflow-hidden bg-bg-raised sm:aspect-[1/2]">
               <ActorImage
                 actor={actor}
                 variant="card"
@@ -34,7 +34,7 @@ export function ThreatIntel({ t }: { t: Dict }) {
               <span dir="ltr" className="absolute inset-x-0 bottom-0 p-3 text-center font-display font-semibold leading-tight text-fg group-hover:text-green-bright sm:p-4">
                 {actor.name}
               </span>
-            </Link>
+            </AppLink>
           </li>
         ))}
       </ul>
