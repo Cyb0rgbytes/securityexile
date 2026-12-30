@@ -6,6 +6,7 @@ import { FeatureGrid } from "./FeatureGrid";
 import { Hero } from "./Hero";
 import { NextEvent } from "./NextEvent";
 import { TerminalDemo } from "./TerminalDemo";
+import { ThreatIntel } from "./ThreatIntel";
 
 /** The landing page in either language. lang/dir come from <html>; see src/app/layout.tsx. */
 export function Landing({ lang }: { lang: Lang }) {
@@ -17,6 +18,8 @@ export function Landing({ lang }: { lang: Lang }) {
       </div>
       <Hero t={t} />
       <NextEvent t={t} />
+      <SignalDivider className="mt-16" />
+      <ThreatIntel t={t} />
       <SignalDivider className="mt-16" />
       <FeatureGrid t={t} />
       <SignalDivider className="mt-16" />
