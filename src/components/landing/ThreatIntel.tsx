@@ -16,14 +16,13 @@ export function ThreatIntel({ t }: { t: Dict }) {
         <p className="mt-5 font-display text-xl font-semibold text-balance text-fg sm:text-2xl">{t.threatIntel.lead}</p>
         <p className="mt-3 max-w-md leading-relaxed text-fg-muted">{t.threatIntel.body}</p>
         <div className="mt-7">
-          <NeonButton href="/threatintel">{t.threatIntel.open}</NeonButton>
+          <NeonButton href="/threatintel" prefetch={false}>{t.threatIntel.open}</NeonButton>
         </div>
       </div>
 
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {ACTORS.slice(0, 4).map((actor) => (
           <li key={actor.slug}>
-            {/* No prefetch: from the apex these redirect to the app host, which the CSP blocks for fetches. */}
             <Link href={`/threatintel/${actor.slug}`} prefetch={false} className="notch group relative block aspect-square overflow-hidden bg-bg-raised sm:aspect-[1/2]">
               <ActorImage
                 actor={actor}

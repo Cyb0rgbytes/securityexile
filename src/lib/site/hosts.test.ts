@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { hostRedirect, hostRewrite } from "./hosts";
+import { hostRedirect, hostRewrite, isApexPath } from "./hosts";
+import { NAV } from "./nav";
+
+describe("isApexPath", () => {
+  it("is true for the landing and policy pages in both languages", () => {
+    for (const p of ["/", "/ar", "/terms", "/ar/rules", "/security", "/agents"]) expect(isApexPath(p)).toBe(true);
+  });
+  it("is false for everything in the navigation", () => {
+    for (const { href } of NAV) expect(isApexPath(href)).toBe(false);
+  });
+});
 
 describe("hostRewrite", () => {
   const rw = (u: string) => hostRewrite(new URL(u));

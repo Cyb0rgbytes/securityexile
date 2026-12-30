@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dict } from "@/lib/i18n";
+import { isApexPath } from "@/lib/site/hosts";
 import type { NavItem } from "@/lib/site/nav";
 import { FxToggle } from "./FxToggle";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** The nav leads into the app, so it can't prefetch from pages on the apex (see isApexPath). */
+const prefetchFrom = (pathname: string) => (isApexPath(pathname) ? false : undefined);
 
 /** Desktop nav: a slash draws under the hovered and the current link. Labels arrive translated. */
 export function NavLinks({ items }: { items: NavItem[] }) {
@@ -21,6 +25,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
           <li key={item.href}>
             <Link
               href={item.href}
+              prefetch={prefetchFrom(pathname)}
               aria-current={active ? "page" : undefined}
               className={`slash-link block px-3 py-2 tracking-wide transition-colors hover:text-fg ${active ? "text-fg" : "text-fg-muted"}`}
             >
@@ -62,6 +67,7 @@ export function MobileNav({ items, t }: { items: NavItem[]; t: Pick<Dict["chrome
               <li key={item.href} className="border-b border-line last:border-0">
                 <Link
                   href={item.href}
+                  prefetch={prefetchFrom(pathname)}
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center justify-between py-3 ${active ? "text-green-bright" : "text-fg"}`}
                 >

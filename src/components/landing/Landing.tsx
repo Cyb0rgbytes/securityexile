@@ -8,7 +8,10 @@ import { NextEvent } from "./NextEvent";
 import { TerminalDemo } from "./TerminalDemo";
 import { ThreatIntel } from "./ThreatIntel";
 
-/** The landing page in either language. lang/dir come from <html>; see src/app/layout.tsx. */
+/**
+ * The landing page in either language. lang/dir come from <html>; see src/app/layout.tsx.
+ * Its links into the app set prefetch={false}: see isApexPath in src/lib/site/hosts.ts.
+ */
 export function Landing({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   return (

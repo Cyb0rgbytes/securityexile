@@ -38,8 +38,8 @@ export function Hero({ t }: { t: Dict }) {
         <p className="mt-7 max-w-xl text-lg leading-relaxed text-fg-muted">{t.hero.body}</p>
 
         <div className="mt-9 flex flex-wrap gap-3">
-          <NeonButton href="/writeups">{t.hero.browse}</NeonButton>
-          <NeonButton href="/sign-up" variant="ghost">
+          <NeonButton href="/writeups" prefetch={false}>{t.hero.browse}</NeonButton>
+          <NeonButton href="/sign-up" prefetch={false} variant="ghost">
             {t.hero.join}
           </NeonButton>
         </div>
