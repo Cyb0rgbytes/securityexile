@@ -1,0 +1,858 @@
+{
+  "commit": "ae80a9d1c37c48f3faf784f961aee61445fd53a2",
+  "hunts": [
+    {
+      "id": "TH-001",
+      "slug": "th-001-encoded-or-obfuscated-powershell",
+      "file": "TH-001-encoded-or-obfuscated-powershell",
+      "title": "Encoded or obfuscated PowerShell",
+      "tactic": "Execution",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1059.001",
+          "name": "PowerShell"
+        },
+        {
+          "id": "T1027",
+          "name": "Obfuscated Files or Information"
+        }
+      ],
+      "hypothesis": "An attacker running a payload hides it with PowerShell's -EncodedCommand switch or decodes Base64 at runtime, so the script content doesn't show in plain text in the process command line.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4688 with command line auditing",
+          "Sysmon event 1"
+        ],
+        "elastic": [
+          "Elastic Defend process events",
+          "Sysmon event 1 via Winlogbeat / Windows integration"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"Parent Process Name\" AS parent_process,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '1' OR \"EventID\" = '4688')\n  AND (\"Process Name\" ILIKE '%powershell%' OR \"Process Name\" ILIKE '%pwsh%')\n  AND (\"Process CommandLine\" ILIKE '% -e %'\n       OR \"Process CommandLine\" ILIKE '% -en%'\n       OR \"Process CommandLine\" ILIKE '% -ec %'\n       OR \"Process CommandLine\" ILIKE '%FromBase64String%')\nORDER BY starttime DESC\nLAST 24 HOURS",
+        "elastic_kql": "event.category:process and event.type:start\n  and process.name:(powershell.exe or pwsh.exe or PowerShell.EXE)\n  and (process.args:(\"-e\" or \"-en\" or \"-enc\" or \"-ec\" or \"-EncodedCommand\" or \"-encodedcommand\" or \"-ENC\")\n       or process.command_line:*FromBase64String*)",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 7 days\n  AND process.command_line IS NOT NULL\n  AND TO_LOWER(process.name) IN (\"powershell.exe\", \"pwsh.exe\")\n  AND (TO_LOWER(process.command_line) LIKE \"* -e *\"\n       OR TO_LOWER(process.command_line) LIKE \"* -en*\"\n       OR TO_LOWER(process.command_line) LIKE \"* -ec *\"\n       OR TO_LOWER(process.command_line) LIKE \"*frombase64string*\")\n| STATS executions = COUNT(*), hosts = COUNT_DISTINCT(host.name) BY process.parent.name, user.name\n| SORT executions DESC"
+      },
+      "triage": [
+        "Decode the Base64 blob (it's UTF-16LE for -EncodedCommand) and read the actual script.",
+        "Check the parent process. explorer.exe or an Office app is far more suspicious than an SCCM or RMM agent.",
+        "Look for network connections or child processes from the same PowerShell process ID within a few minutes."
+      ],
+      "falsePositives": [
+        "Management agents (SCCM, Intune, RMM tools) and some installers legitimately use encoded commands. Stack by parent process and baseline them."
+      ]
+    },
+    {
+      "id": "TH-002",
+      "slug": "th-002-office-application-spawning-a-shell-or-script-host",
+      "file": "TH-002-office-application-spawning-a-shell-or-script-host",
+      "title": "Office application spawning a shell or script host",
+      "tactic": "Execution",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1204.002",
+          "name": "Malicious File"
+        },
+        {
+          "id": "T1566.001",
+          "name": "Spearphishing Attachment"
+        }
+      ],
+      "hypothesis": "A user opened a weaponised document, and its macro or exploit started a command interpreter or LOLBin as a child of the Office process.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4688",
+          "Sysmon event 1"
+        ],
+        "elastic": [
+          "Elastic Defend process events",
+          "Sysmon event 1"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"Parent Process Name\" AS parent_process,\n       \"Process Name\" AS process,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '1' OR \"EventID\" = '4688')\n  AND (\"Parent Process Name\" ILIKE '%winword.exe'\n       OR \"Parent Process Name\" ILIKE '%excel.exe'\n       OR \"Parent Process Name\" ILIKE '%powerpnt.exe'\n       OR \"Parent Process Name\" ILIKE '%outlook.exe'\n       OR \"Parent Process Name\" ILIKE '%onenote.exe'\n       OR \"Parent Process Name\" ILIKE '%mspub.exe')\n  AND (\"Process Name\" ILIKE '%cmd.exe'\n       OR \"Process Name\" ILIKE '%powershell.exe'\n       OR \"Process Name\" ILIKE '%pwsh.exe'\n       OR \"Process Name\" ILIKE '%wscript.exe'\n       OR \"Process Name\" ILIKE '%cscript.exe'\n       OR \"Process Name\" ILIKE '%mshta.exe'\n       OR \"Process Name\" ILIKE '%rundll32.exe'\n       OR \"Process Name\" ILIKE '%regsvr32.exe'\n       OR \"Process Name\" ILIKE '%certutil.exe'\n       OR \"Process Name\" ILIKE '%bitsadmin.exe')\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.category:process and event.type:start\n  and process.parent.name:(WINWORD.EXE or winword.exe or EXCEL.EXE or excel.exe or POWERPNT.EXE or powerpnt.exe or OUTLOOK.EXE or outlook.exe or ONENOTE.EXE or onenote.exe or MSPUB.EXE or mspub.exe)\n  and process.name:(cmd.exe or powershell.exe or pwsh.exe or wscript.exe or cscript.exe or mshta.exe or rundll32.exe or regsvr32.exe or certutil.exe or bitsadmin.exe)",
+        "elastic_eql": "process where event.type == \"start\" and\n  process.parent.name : (\"winword.exe\", \"excel.exe\", \"powerpnt.exe\", \"outlook.exe\", \"onenote.exe\", \"mspub.exe\") and\n  process.name : (\"cmd.exe\", \"powershell.exe\", \"pwsh.exe\", \"wscript.exe\", \"cscript.exe\", \"mshta.exe\",\n                  \"rundll32.exe\", \"regsvr32.exe\", \"certutil.exe\", \"bitsadmin.exe\")"
+      },
+      "triage": [
+        "Find the document the user opened just before (file events and email attachment names around the same time).",
+        "Review the child command line for download cradles, encoded commands or paths in user temp folders.",
+        "Pivot on the host for new network connections, dropped files and persistence in the next 30 minutes."
+      ],
+      "falsePositives": [
+        "Some add-ins and document management plugins start cmd.exe. Baseline by command line and exclude known-good add-ins by path."
+      ]
+    },
+    {
+      "id": "TH-003",
+      "slug": "th-003-signed-binary-proxy-execution-with-remote-content",
+      "file": "TH-003-signed-binary-proxy-execution-with-remote-content",
+      "title": "Signed binary proxy execution with remote content",
+      "tactic": "Stealth",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1218.005",
+          "name": "Mshta"
+        },
+        {
+          "id": "T1218.010",
+          "name": "Regsvr32"
+        },
+        {
+          "id": "T1218.011",
+          "name": "Rundll32"
+        }
+      ],
+      "hypothesis": "An attacker uses trusted Windows binaries (mshta, regsvr32, rundll32) to fetch and run remote script or DLL content, which gets around application allow-listing.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4688",
+          "Sysmon event 1"
+        ],
+        "elastic": [
+          "Elastic Defend process events",
+          "Sysmon event 1"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"Process Name\" AS process,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '1' OR \"EventID\" = '4688')\n  AND (\"Process Name\" ILIKE '%mshta.exe' OR \"Process Name\" ILIKE '%regsvr32.exe' OR \"Process Name\" ILIKE '%rundll32.exe')\n  AND (\"Process CommandLine\" ILIKE '%http://%'\n       OR \"Process CommandLine\" ILIKE '%https://%'\n       OR \"Process CommandLine\" ILIKE '%scrobj.dll%'\n       OR \"Process CommandLine\" ILIKE '%javascript:%'\n       OR \"Process CommandLine\" ILIKE '%vbscript:%')\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.category:process and event.type:start\n  and process.name:(mshta.exe or MSHTA.EXE or regsvr32.exe or REGSVR32.EXE or rundll32.exe or RUNDLL32.EXE)\n  and process.command_line:(*http\\://* or *https\\://* or *scrobj.dll* or *javascript\\:* or *vbscript\\:*)",
+        "elastic_eql": "process where event.type == \"start\" and\n  process.name : (\"mshta.exe\", \"regsvr32.exe\", \"rundll32.exe\") and\n  process.command_line : (\"*http://*\", \"*https://*\", \"*scrobj.dll*\", \"*javascript:*\", \"*vbscript:*\")"
+      },
+      "triage": [
+        "Pull the URL from the command line and check its reputation and whether it is still live (from a sandbox only).",
+        "Look for a network connection from the same process to that domain, and for files written to temp folders."
+      ],
+      "falsePositives": [
+        "Rare. Some legacy intranet HTA applications launch mshta with internal URLs. Allow-list them by exact URL."
+      ]
+    },
+    {
+      "id": "TH-004",
+      "slug": "th-004-certutil-or-bitsadmin-used-to-download-or-decode-files",
+      "file": "TH-004-certutil-or-bitsadmin-used-to-download-or-decode-files",
+      "title": "Certutil or BITSAdmin used to download or decode files",
+      "tactic": "Command and Control",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1105",
+          "name": "Ingress Tool Transfer"
+        },
+        {
+          "id": "T1140",
+          "name": "Deobfuscate/Decode Files or Information"
+        },
+        {
+          "id": "T1197",
+          "name": "BITS Jobs"
+        }
+      ],
+      "hypothesis": "An attacker uses built-in tools to download second-stage payloads or to decode a Base64-encoded file dropped on disk.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4688",
+          "Sysmon event 1"
+        ],
+        "elastic": [
+          "Elastic Defend process events",
+          "Sysmon event 1"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"Process Name\" AS process,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '1' OR \"EventID\" = '4688')\n  AND ((\"Process Name\" ILIKE '%certutil.exe'\n        AND (\"Process CommandLine\" ILIKE '%urlcache%'\n             OR \"Process CommandLine\" ILIKE '%verifyctl%'\n             OR \"Process CommandLine\" ILIKE '%-decode%'\n             OR \"Process CommandLine\" ILIKE '%/decode%'))\n       OR (\"Process Name\" ILIKE '%bitsadmin.exe'\n        AND (\"Process CommandLine\" ILIKE '%/transfer%' OR \"Process CommandLine\" ILIKE '%/addfile%')))\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.category:process and event.type:start\n  and ((process.name:(certutil.exe or CertUtil.exe or certutil.EXE)\n        and process.command_line:(*urlcache* or *verifyctl* or *-decode* or */decode*))\n    or (process.name:(bitsadmin.exe or BITSADMIN.EXE)\n        and process.command_line:(*/transfer* or */addfile*)))",
+        "elastic_eql": "process where event.type == \"start\" and\n  ((process.name : \"certutil.exe\" and process.command_line : (\"*urlcache*\", \"*verifyctl*\", \"*-decode*\", \"*/decode*\")) or\n   (process.name : \"bitsadmin.exe\" and process.command_line : (\"*/transfer*\", \"*/addfile*\")))"
+      },
+      "triage": [
+        "Identify the URL and the output file path, hash the output file and check it.",
+        "Check what ran the output file next (process start events where the executable path matches it)."
+      ],
+      "falsePositives": [
+        "Admin scripts that use certutil to manage certificates don't use urlcache or decode. Occasional IT use of bitsadmin for software distribution."
+      ]
+    },
+    {
+      "id": "TH-005",
+      "slug": "th-005-new-windows-service-installed",
+      "file": "TH-005-new-windows-service-installed",
+      "title": "New Windows service installed",
+      "tactic": "Persistence",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1543.003",
+          "name": "Windows Service"
+        },
+        {
+          "id": "T1569.002",
+          "name": "Service Execution"
+        }
+      ],
+      "hypothesis": "An attacker installs a service to keep persistence or to run a payload as SYSTEM. Remote execution tools such as PsExec and Impacket also create short-lived services.",
+      "dataSources": {
+        "qradar": [
+          "Windows System 7045",
+          "Windows Security 4697"
+        ],
+        "elastic": [
+          "Windows integration System channel 7045",
+          "Security 4697"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"Service Name\" AS service_name,\n       \"Service File Name\" AS service_path\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '7045' OR \"EventID\" = '4697')\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.code:(\"7045\" or \"4697\")",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 30 days\n  AND event.code IN (\"7045\", \"4697\")\n| EVAL service = COALESCE(winlog.event_data.ServiceName, \"\"),\n       image = COALESCE(winlog.event_data.ImagePath, winlog.event_data.ServiceFileName, \"\")\n| STATS installs = COUNT(*), hosts = COUNT_DISTINCT(host.name), first_seen = MIN(@timestamp) BY service, image\n| WHERE hosts <= 2\n| SORT first_seen DESC"
+      },
+      "triage": [
+        "Rare services (installed on one or two hosts) with paths in user-writable folders, random names or cmd/powershell in the image path are the priority.",
+        "PSEXESVC, random 8-character names or \"%COMSPEC%\" in the image path point to remote execution (see TH-014)."
+      ],
+      "falsePositives": [
+        "Software deployments and driver updates. The stacking query surfaces rare installs so that fleet-wide deployments drop out."
+      ]
+    },
+    {
+      "id": "TH-006",
+      "slug": "th-006-scheduled-task-created",
+      "file": "TH-006-scheduled-task-created",
+      "title": "Scheduled task created",
+      "tactic": "Persistence",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1053.005",
+          "name": "Scheduled Task"
+        }
+      ],
+      "hypothesis": "An attacker creates a scheduled task to persist or to move laterally (schtasks /create /s).",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4698",
+          "process creation 4688 / Sysmon 1"
+        ],
+        "elastic": [
+          "Windows Security 4698",
+          "Elastic Defend process events"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"EventID\" AS event_id,\n       \"Task Name\" AS task_name,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '4698'\n       OR ((\"EventID\" = '1' OR \"EventID\" = '4688')\n           AND \"Process Name\" ILIKE '%schtasks.exe'\n           AND \"Process CommandLine\" ILIKE '%/create%'))\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.code:\"4698\"\n  or (event.category:process and event.type:start\n      and process.name:(schtasks.exe or SCHTASKS.EXE)\n      and process.args:(\"/create\" or \"/Create\" or \"/CREATE\" or \"-create\"))",
+        "elastic_eql": "process where event.type == \"start\" and\n  process.name : \"schtasks.exe\" and process.args : (\"/create\", \"-create\") and\n  process.command_line : (\"*\\\\AppData\\\\*\", \"*\\\\Temp\\\\*\", \"*\\\\Users\\\\Public\\\\*\", \"*powershell*\", \"*cmd*/c*\", \"*http*\")"
+      },
+      "triage": [
+        "The EQL variant narrows to tasks that point to user-writable paths, script interpreters or URLs.",
+        "Read the task XML in the 4698 event (TaskContent) to get the action and trigger.",
+        "A `/s <host>` argument means the task was created on a remote machine. Check that host as well."
+      ],
+      "falsePositives": [
+        "Software updaters (Google, Adobe, OneDrive) create tasks constantly. Exclude them by task name prefix after baselining."
+      ]
+    },
+    {
+      "id": "TH-007",
+      "slug": "th-007-registry-run-key-persistence",
+      "file": "TH-007-registry-run-key-persistence",
+      "title": "Registry Run key persistence",
+      "tactic": "Persistence",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1547.001",
+          "name": "Registry Run Keys / Startup Folder"
+        }
+      ],
+      "hypothesis": "An attacker writes a Run or RunOnce value so that a payload starts at every logon.",
+      "dataSources": {
+        "qradar": [
+          "Sysmon event 13 (registry value set)"
+        ],
+        "elastic": [
+          "Elastic Defend registry events",
+          "Sysmon event 13"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"Process Name\" AS process,\n       \"Registry Key\" AS registry_key,\n       \"Registry Value Data\" AS value_data\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND \"EventID\" = '13'\n  AND (\"Registry Key\" ILIKE '%Microsoft%Windows%CurrentVersion%Run%'\n       OR \"Registry Key\" ILIKE '%Policies%Explorer%Run%')\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.category:registry\n  and registry.path:(*\\\\CurrentVersion\\\\Run\\\\* or *\\\\CurrentVersion\\\\RunOnce\\\\* or *\\\\Policies\\\\Explorer\\\\Run\\\\*)",
+        "elastic_eql": "registry where registry.path : (\"*\\\\CurrentVersion\\\\Run\\\\*\", \"*\\\\CurrentVersion\\\\RunOnce\\\\*\", \"*\\\\Policies\\\\Explorer\\\\Run\\\\*\") and\n  registry.data.strings : (\"*\\\\AppData\\\\*\", \"*\\\\Temp\\\\*\", \"*\\\\Users\\\\Public\\\\*\", \"*\\\\ProgramData\\\\*\",\n                           \"*powershell*\", \"*mshta*\", \"*rundll32*\", \"*wscript*\", \"*.vbs*\", \"*.js*\", \"*.hta*\")"
+      },
+      "triage": [
+        "The EQL variant focuses on values that point to user-writable paths or script hosts.",
+        "Check the process that wrote the value. Installers under Program Files are expected, but an unsigned binary in AppData isn't."
+      ],
+      "falsePositives": [
+        "Many legitimate apps (Teams, OneDrive, Spotify) add Run keys under HKCU. Baseline by value data."
+      ]
+    },
+    {
+      "id": "TH-008",
+      "slug": "th-008-user-added-to-a-privileged-group",
+      "file": "TH-008-user-added-to-a-privileged-group",
+      "title": "User added to a privileged group",
+      "tactic": "Persistence",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1098",
+          "name": "Account Manipulation"
+        }
+      ],
+      "hypothesis": "An attacker with admin rights adds an account they control to Domain Admins, local Administrators or another privileged group to keep their access.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4728 / 4732 / 4756 on domain controllers and servers"
+        ],
+        "elastic": [
+          "Windows integration Security channel"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username AS changed_by,\n       \"Group Name\" AS group_name,\n       \"Member Name\" AS member_added,\n       \"EventID\" AS event_id\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '4728' OR \"EventID\" = '4732' OR \"EventID\" = '4756')\n  AND (\"Group Name\" ILIKE '%admin%'\n       OR \"Group Name\" ILIKE '%Remote Desktop Users%'\n       OR \"Group Name\" ILIKE '%Backup Operators%'\n       OR \"Group Name\" ILIKE '%Account Operators%'\n       OR \"Group Name\" ILIKE '%DnsAdmins%')\nORDER BY starttime DESC\nLAST 30 DAYS",
+        "elastic_kql": "event.code:(\"4728\" or \"4732\" or \"4756\")\n  and group.name:(*Admins* or *admins* or Administrators or \"Remote Desktop Users\" or \"Backup Operators\" or \"Account Operators\" or DnsAdmins)"
+      },
+      "triage": [
+        "Confirm with the account owner and check for a change ticket. Unplanned additions to Domain Admins are an incident until proven otherwise.",
+        "Check how the changer logged on (4624 logon type and source) just before the change."
+      ],
+      "falsePositives": [
+        "Planned IT changes and onboarding. Correlate with your change management records."
+      ]
+    },
+    {
+      "id": "TH-009",
+      "slug": "th-009-suspicious-access-to-lsass-memory",
+      "file": "TH-009-suspicious-access-to-lsass-memory",
+      "title": "Suspicious access to LSASS memory",
+      "tactic": "Credential Access",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1003.001",
+          "name": "LSASS Memory"
+        }
+      ],
+      "hypothesis": "An attacker dumps LSASS memory (Mimikatz, procdump, comsvcs.dll MiniDump, Task Manager) to extract credentials.",
+      "dataSources": {
+        "qradar": [
+          "Sysmon event 10 (process access)",
+          "process creation for the comsvcs variant"
+        ],
+        "elastic": [
+          "Sysmon event 10",
+          "Elastic Defend process events"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"EventID\" AS event_id,\n       \"Process Name\" AS source_process,\n       \"Target Process Name\" AS target_process,\n       \"Granted Access\" AS granted_access,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND ((\"EventID\" = '10'\n        AND \"Target Process Name\" ILIKE '%lsass.exe'\n        AND NOT (\"Process Name\" ILIKE '%MsMpEng.exe'\n                 OR \"Process Name\" ILIKE '%csrss.exe'\n                 OR \"Process Name\" ILIKE '%wininit.exe'\n                 OR \"Process Name\" ILIKE '%svchost.exe'))\n       OR ((\"EventID\" = '1' OR \"EventID\" = '4688')\n           AND \"Process CommandLine\" ILIKE '%comsvcs%'\n           AND \"Process CommandLine\" ILIKE '%minidump%')\n       OR ((\"EventID\" = '1' OR \"EventID\" = '4688')\n           AND \"Process CommandLine\" ILIKE '%procdump%'\n           AND \"Process CommandLine\" ILIKE '%lsass%'))\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "(event.code:\"10\" and winlog.event_data.TargetImage:*lsass.exe\n  and not process.name:(MsMpEng.exe or csrss.exe or wininit.exe or svchost.exe))\nor (event.category:process and event.type:start\n    and process.command_line:(*comsvcs*MiniDump* or *comsvcs*minidump* or *procdump*lsass*))",
+        "elastic_eql": "process where event.type == \"start\" and\n  (process.command_line : \"*comsvcs*minidump*\" or\n   (process.command_line : \"*procdump*\" and process.command_line : \"*lsass*\") or\n   process.command_line : (\"*sekurlsa*\", \"*lsadump*\"))"
+      },
+      "triage": [
+        "Access masks 0x1010, 0x1410, 0x1438 and 0x143a are typical of credential dumpers.",
+        "Check whether a .dmp file was written soon after, and whether it then left the host.",
+        "Treat a confirmed hit as a compromise of every account that logged on to that host. Reset their passwords and look for reuse of those accounts."
+      ],
+      "falsePositives": [
+        "EDR and AV products, and some monitoring agents. Exclude them by exact signed path, not by name."
+      ]
+    },
+    {
+      "id": "TH-010",
+      "slug": "th-010-password-spraying-from-a-single-source",
+      "file": "TH-010-password-spraying-from-a-single-source",
+      "title": "Password spraying from a single source",
+      "tactic": "Credential Access",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1110.003",
+          "name": "Password Spraying"
+        }
+      ],
+      "hypothesis": "An attacker tries one or two common passwords against many accounts from the same source, so that no single account locks out.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4625 / 4771",
+          "Entra ID / VPN authentication failures"
+        ],
+        "elastic": [
+          "Windows Security 4625 / 4771",
+          "authentication logs"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT sourceip,\n       UNIQUECOUNT(username) AS distinct_users,\n       COUNT(*) AS failures,\n       DATEFORMAT(MIN(starttime), 'yyyy-MM-dd HH:mm:ss') AS first_seen,\n       DATEFORMAT(MAX(starttime), 'yyyy-MM-dd HH:mm:ss') AS last_seen\nFROM events\nWHERE CATEGORYNAME(category) ILIKE '%Login Failed%'\n   OR \"EventID\" = '4625'\n   OR \"EventID\" = '4771'\nGROUP BY sourceip\nHAVING distinct_users >= 15\nORDER BY distinct_users DESC\nLAST 1 HOURS",
+        "elastic_kql": "event.category:authentication and event.outcome:failure",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 1 hour\n  AND event.outcome == \"failure\"\n  AND event.code IN (\"4625\", \"4771\")\n| STATS failures = COUNT(*), distinct_users = COUNT_DISTINCT(user.name),\n        first_seen = MIN(@timestamp), last_seen = MAX(@timestamp) BY source.ip\n| WHERE distinct_users >= 15\n| SORT distinct_users DESC"
+      },
+      "triage": [
+        "Run the query over a few windows. Spraying is often slow (one attempt per account every 30 to 60 minutes).",
+        "Check whether any of the targeted accounts then logged on successfully from the same source (see TH-012).",
+        "Internal sources may be a compromised host, so pivot to process activity on it."
+      ],
+      "falsePositives": [
+        "NAT gateways, VPN concentrators and proxies aggregate many users. Misconfigured services retrying stale credentials usually hit one account, not many."
+      ]
+    },
+    {
+      "id": "TH-011",
+      "slug": "th-011-kerberoasting-rc4-service-ticket-requests",
+      "file": "TH-011-kerberoasting-rc4-service-ticket-requests",
+      "title": "Kerberoasting (RC4 service ticket requests)",
+      "tactic": "Credential Access",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1558.003",
+          "name": "Kerberoasting"
+        }
+      ],
+      "hypothesis": "An attacker requests service tickets with RC4 encryption for accounts that have SPNs, so they can crack the service account passwords offline.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4769 on domain controllers"
+        ],
+        "elastic": [
+          "Windows Security 4769 on domain controllers"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT username,\n       sourceip,\n       UNIQUECOUNT(\"Service Name\") AS distinct_services,\n       COUNT(*) AS requests\nFROM events\nWHERE \"EventID\" = '4769'\n  AND \"Ticket Encryption Type\" = '0x17'\n  AND NOT (\"Service Name\" ILIKE '%$')\n  AND NOT (\"Service Name\" ILIKE 'krbtgt')\nGROUP BY username, sourceip\nHAVING distinct_services >= 3\nORDER BY distinct_services DESC\nLAST 24 HOURS",
+        "elastic_kql": "event.code:\"4769\" and winlog.event_data.TicketEncryptionType:\"0x17\"\n  and not winlog.event_data.ServiceName:(*$ or krbtgt)",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 24 hours\n  AND event.code == \"4769\"\n  AND winlog.event_data.TicketEncryptionType == \"0x17\"\n  AND NOT winlog.event_data.ServiceName LIKE \"*$\"\n  AND winlog.event_data.ServiceName != \"krbtgt\"\n| STATS requests = COUNT(*), distinct_services = COUNT_DISTINCT(winlog.event_data.ServiceName) BY user.name, source.ip\n| WHERE distinct_services >= 3\n| SORT distinct_services DESC"
+      },
+      "triage": [
+        "One account asking for RC4 tickets for several SPNs in a short window is the classic pattern.",
+        "List the targeted service accounts and check their password age. Rotate them if a hit is confirmed.",
+        "Long term, enforce AES for service accounts so that RC4 requests stand out even more."
+      ],
+      "falsePositives": [
+        "Legacy applications that only support RC4. These usually request the same single service repeatedly."
+      ]
+    },
+    {
+      "id": "TH-012",
+      "slug": "th-012-brute-force-followed-by-a-successful-logon",
+      "file": "TH-012-brute-force-followed-by-a-successful-logon",
+      "title": "Brute force followed by a successful logon",
+      "tactic": "Credential Access",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1110.001",
+          "name": "Password Guessing"
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts"
+        }
+      ],
+      "hypothesis": "Repeated failed logons for an account, followed by a success from the same source, suggest that a password was guessed.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4625 / 4624"
+        ],
+        "elastic": [
+          "Windows Security 4625 / 4624"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT username,\n       sourceip,\n       COUNT(*) AS total_events,\n       UNIQUECOUNT(\"EventID\") AS outcome_types,\n       DATEFORMAT(MIN(starttime), 'yyyy-MM-dd HH:mm:ss') AS first_seen,\n       DATEFORMAT(MAX(starttime), 'yyyy-MM-dd HH:mm:ss') AS last_seen\nFROM events\nWHERE (\"EventID\" = '4625' OR \"EventID\" = '4624')\n  AND sourceip != '127.0.0.1'\nGROUP BY username, sourceip\nHAVING outcome_types = 2 AND total_events >= 11\nORDER BY total_events DESC\nLAST 1 HOURS",
+        "elastic_kql": "event.code:(\"4625\" or \"4624\") and not source.ip:\"127.0.0.1\"",
+        "elastic_eql": "sequence by user.name, source.ip with maxspan=30m\n  [authentication where event.code == \"4625\"]\n  [authentication where event.code == \"4625\"]\n  [authentication where event.code == \"4625\"]\n  [authentication where event.code == \"4625\"]\n  [authentication where event.code == \"4625\"]\n  [authentication where event.code == \"4624\"]"
+      },
+      "triage": [
+        "The AQL query finds user and source pairs that have both failures and successes and at least 11 events in total. Open them in Log Activity to confirm that the success came after the failures.",
+        "The EQL sequence returns the \"at least 5 failures then a success within 30 minutes\" pattern for each user and source. On Elasticsearch 8.x you can shorten it to `[...] with runs=5`.",
+        "Check what the account did after the successful logon (process starts, network shares, RDP)."
+      ],
+      "falsePositives": [
+        "Users who forget their password and get it right eventually, usually from their own workstation and well under 10 attempts."
+      ]
+    },
+    {
+      "id": "TH-013",
+      "slug": "th-013-burst-of-discovery-commands",
+      "file": "TH-013-burst-of-discovery-commands",
+      "title": "Burst of discovery commands",
+      "tactic": "Discovery",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1087.002",
+          "name": "Domain Account"
+        },
+        {
+          "id": "T1069.002",
+          "name": "Domain Groups"
+        },
+        {
+          "id": "T1482",
+          "name": "Domain Trust Discovery"
+        },
+        {
+          "id": "T1016",
+          "name": "System Network Configuration Discovery"
+        },
+        {
+          "id": "T1033",
+          "name": "System Owner/User Discovery"
+        }
+      ],
+      "hypothesis": "Right after gaining access, an attacker runs many built-in reconnaissance commands from one host within a few minutes.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4688",
+          "Sysmon event 1"
+        ],
+        "elastic": [
+          "Elastic Defend process events",
+          "Sysmon event 1"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       UNIQUECOUNT(\"Process CommandLine\") AS distinct_commands,\n       COUNT(*) AS executions\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '1' OR \"EventID\" = '4688')\n  AND (\"Process Name\" ILIKE '%whoami.exe'\n       OR \"Process Name\" ILIKE '%nltest.exe'\n       OR \"Process Name\" ILIKE '%net.exe'\n       OR \"Process Name\" ILIKE '%net1.exe'\n       OR \"Process Name\" ILIKE '%ipconfig.exe'\n       OR \"Process Name\" ILIKE '%systeminfo.exe'\n       OR \"Process Name\" ILIKE '%quser.exe'\n       OR \"Process Name\" ILIKE '%arp.exe'\n       OR \"Process Name\" ILIKE '%route.exe'\n       OR \"Process Name\" ILIKE '%tasklist.exe'\n       OR \"Process Name\" ILIKE '%dsquery.exe'\n       OR \"Process Name\" ILIKE '%adfind.exe')\nGROUP BY logsourceid, username\nHAVING distinct_commands >= 6\nORDER BY distinct_commands DESC\nLAST 1 HOURS",
+        "elastic_kql": "event.category:process and event.type:start\n  and process.name:(whoami.exe or nltest.exe or net.exe or net1.exe or ipconfig.exe or systeminfo.exe\n                    or quser.exe or arp.exe or route.exe or tasklist.exe or dsquery.exe or AdFind.exe or adfind.exe)",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 24 hours\n  AND process.command_line IS NOT NULL\n  AND TO_LOWER(process.name) IN (\"whoami.exe\", \"nltest.exe\", \"net.exe\", \"net1.exe\", \"ipconfig.exe\", \"systeminfo.exe\",\n                                 \"quser.exe\", \"arp.exe\", \"route.exe\", \"tasklist.exe\", \"dsquery.exe\", \"adfind.exe\")\n| EVAL window = DATE_TRUNC(10 minutes, @timestamp)\n| STATS distinct_commands = COUNT_DISTINCT(process.command_line), tools = VALUES(process.name) BY host.name, user.name, window\n| WHERE distinct_commands >= 6\n| SORT distinct_commands DESC"
+      },
+      "triage": [
+        "Look at the parent of the recon commands. A single cmd.exe or powershell.exe started by an unusual process ties them to one operator.",
+        "nltest /domain_trusts, net group \"domain admins\" /domain and AdFind are high signal on their own."
+      ],
+      "falsePositives": [
+        "Helpdesk troubleshooting and login scripts. Those tend to run the same few commands on every host, whereas an attacker runs many different ones on one host."
+      ]
+    },
+    {
+      "id": "TH-014",
+      "slug": "th-014-remote-execution-with-psexec-style-services",
+      "file": "TH-014-remote-execution-with-psexec-style-services",
+      "title": "Remote execution with PsExec-style services",
+      "tactic": "Lateral Movement",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1021.002",
+          "name": "SMB/Windows Admin Shares"
+        },
+        {
+          "id": "T1569.002",
+          "name": "Service Execution"
+        }
+      ],
+      "hypothesis": "An attacker moves laterally with PsExec, Impacket (psexec, smbexec) or similar tools, which install a temporary service on the target over SMB.",
+      "dataSources": {
+        "qradar": [
+          "Windows System 7045",
+          "Windows Security 4697 / 5145"
+        ],
+        "elastic": [
+          "Windows System 7045",
+          "Windows Security 4697"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS target_host,\n       username,\n       \"Service Name\" AS service_name,\n       \"Service File Name\" AS service_path\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '7045' OR \"EventID\" = '4697')\n  AND (\"Service Name\" ILIKE '%PSEXESVC%'\n       OR \"Service Name\" ILIKE '%RemCom%'\n       OR \"Service Name\" ILIKE '%PAExec%'\n       OR \"Service File Name\" ILIKE '%127.0.0.1%ADMIN$%'\n       OR \"Service File Name\" ILIKE '%cmd.exe /Q /c%'\n       OR \"Service File Name\" ILIKE '%COMSPEC%')\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.code:(\"7045\" or \"4697\")\n  and (winlog.event_data.ServiceName:(*PSEXESVC* or *RemCom* or *PAExec*)\n       or winlog.event_data.ImagePath:(*ADMIN$* or *COMSPEC* or *comspec*))",
+        "elastic_eql": "any where event.code in (\"7045\", \"4697\") and\n  (winlog.event_data.ServiceName : (\"*PSEXESVC*\", \"*RemCom*\", \"*PAExec*\") or\n   winlog.event_data.ImagePath : (\"*ADMIN$*\", \"*%COMSPEC%*\", \"*cmd.exe /Q /c*\"))"
+      },
+      "triage": [
+        "Find the source of the movement in the 4624 logon type 3 events on the target just before the service install.",
+        "A service command like `cmd.exe /Q /c ... > \\\\127.0.0.1\\ADMIN$\\__<timestamp>` is the Impacket smbexec/wmiexec signature."
+      ],
+      "falsePositives": [
+        "Admin teams that use PsExec legitimately. Restrict them to known admin hosts and accounts."
+      ]
+    },
+    {
+      "id": "TH-015",
+      "slug": "th-015-rdp-logons-from-unusual-sources",
+      "file": "TH-015-rdp-logons-from-unusual-sources",
+      "title": "RDP logons from unusual sources",
+      "tactic": "Lateral Movement",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1021.001",
+          "name": "Remote Desktop Protocol"
+        },
+        {
+          "id": "T1078",
+          "name": "Valid Accounts"
+        }
+      ],
+      "hypothesis": "An attacker uses stolen credentials to RDP between internal hosts, often from a workstation that doesn't normally administer servers.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4624 logon type 10"
+        ],
+        "elastic": [
+          "Windows Security 4624 logon type 10"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT sourceip,\n       username,\n       UNIQUECOUNT(logsourceid) AS distinct_targets,\n       COUNT(*) AS logons,\n       DATEFORMAT(MIN(starttime), 'yyyy-MM-dd HH:mm:ss') AS first_seen\nFROM events\nWHERE \"EventID\" = '4624'\n  AND \"Logon Type\" = '10'\nGROUP BY sourceip, username\nORDER BY distinct_targets DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.code:\"4624\" and winlog.logon.type:\"RemoteInteractive\"",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 30 days\n  AND event.code == \"4624\"\n  AND winlog.logon.type == \"RemoteInteractive\"\n| STATS logons = COUNT(*), targets = COUNT_DISTINCT(host.name), first_seen = MIN(@timestamp) BY source.ip, user.name\n| SORT first_seen DESC"
+      },
+      "triage": [
+        "Look for new source and user pairs (first_seen in the last few days), and for one account RDPing to many hosts.",
+        "Logons outside working hours, or from workstations to domain controllers, deserve a closer look."
+      ],
+      "falsePositives": [
+        "Jump hosts and admin workstations. Tag them in a reference set or lookup and exclude them."
+      ]
+    },
+    {
+      "id": "TH-016",
+      "slug": "th-016-security-or-system-event-log-cleared",
+      "file": "TH-016-security-or-system-event-log-cleared",
+      "title": "Security or system event log cleared",
+      "tactic": "Defense Impairment",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1685.005",
+          "name": "Clear Windows Event Logs"
+        }
+      ],
+      "hypothesis": "An attacker clears Windows event logs to hide their activity, usually towards the end of an intrusion or before ransomware runs.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 1102",
+          "System 104",
+          "process creation for wevtutil"
+        ],
+        "elastic": [
+          "Windows Security 1102",
+          "System 104",
+          "process events"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"EventID\" AS event_id,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '1102'\n       OR \"EventID\" = '104'\n       OR ((\"EventID\" = '1' OR \"EventID\" = '4688')\n           AND (\"Process CommandLine\" ILIKE '%wevtutil%cl %'\n                OR \"Process CommandLine\" ILIKE '%wevtutil%clear-log%'\n                OR \"Process CommandLine\" ILIKE '%Clear-EventLog%')))\nORDER BY starttime DESC\nLAST 30 DAYS",
+        "elastic_kql": "event.code:(\"1102\" or \"104\")\n  or (event.category:process and event.type:start\n      and process.command_line:(*wevtutil*cl* or *wevtutil*clear-log* or *Clear-EventLog* or *clear-eventlog*))",
+        "elastic_eql": "any where event.code in (\"1102\", \"104\") or\n  (event.category == \"process\" and event.type == \"start\" and\n   process.command_line : (\"*wevtutil* cl *\", \"*wevtutil*clear-log*\", \"*Clear-EventLog*\"))"
+      },
+      "triage": [
+        "Treat every hit as high priority. Check what happened on the host in the hour before the clear, using EDR or forwarded logs.",
+        "Expect gaps. If the logs were forwarded before the clear, QRadar or Elastic still has them."
+      ],
+      "falsePositives": [
+        "Rare outside image builds and lab machines."
+      ]
+    },
+    {
+      "id": "TH-017",
+      "slug": "th-017-microsoft-defender-tampering",
+      "file": "TH-017-microsoft-defender-tampering",
+      "title": "Microsoft Defender tampering",
+      "tactic": "Defense Impairment",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1685",
+          "name": "Disable or Modify Tools"
+        }
+      ],
+      "hypothesis": "An attacker disables real-time protection or adds exclusions so that their tools aren't scanned.",
+      "dataSources": {
+        "qradar": [
+          "Process creation 4688 / Sysmon 1",
+          "Defender operational 5001 / 5007"
+        ],
+        "elastic": [
+          "Process events",
+          "Defender operational channel"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"EventID\" AS event_id,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (((\"EventID\" = '1' OR \"EventID\" = '4688')\n        AND (\"Process CommandLine\" ILIKE '%Set-MpPreference%'\n             OR \"Process CommandLine\" ILIKE '%Add-MpPreference%')\n        AND (\"Process CommandLine\" ILIKE '%DisableRealtimeMonitoring%'\n             OR \"Process CommandLine\" ILIKE '%DisableBehaviorMonitoring%'\n             OR \"Process CommandLine\" ILIKE '%DisableIOAVProtection%'\n             OR \"Process CommandLine\" ILIKE '%ExclusionPath%'\n             OR \"Process CommandLine\" ILIKE '%ExclusionProcess%'\n             OR \"Process CommandLine\" ILIKE '%ExclusionExtension%'))\n       OR \"EventID\" = '5001')\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "(event.category:process and event.type:start\n  and process.command_line:(*Set-MpPreference* or *Add-MpPreference* or *set-mppreference* or *add-mppreference*)\n  and process.command_line:(*DisableRealtimeMonitoring* or *DisableBehaviorMonitoring* or *DisableIOAVProtection*\n                            or *ExclusionPath* or *ExclusionProcess* or *ExclusionExtension*))\nor (event.provider:\"Microsoft-Windows-Windows Defender\" and event.code:(\"5001\" or \"5007\"))",
+        "elastic_eql": "process where event.type == \"start\" and\n  process.command_line : (\"*Set-MpPreference*\", \"*Add-MpPreference*\") and\n  process.command_line : (\"*DisableRealtimeMonitoring*\", \"*DisableBehaviorMonitoring*\", \"*DisableIOAVProtection*\",\n                          \"*ExclusionPath*\", \"*ExclusionProcess*\", \"*ExclusionExtension*\")"
+      },
+      "triage": [
+        "Exclusions that point to user-writable folders (AppData, Temp, ProgramData) or to an entire drive are strong signals.",
+        "Check what was dropped into the excluded path soon after."
+      ],
+      "falsePositives": [
+        "IT-managed exclusions should come through Intune or GPO, not ad-hoc PowerShell. Confirm with the endpoint team."
+      ]
+    },
+    {
+      "id": "TH-018",
+      "slug": "th-018-beaconing-to-rare-external-destinations",
+      "file": "TH-018-beaconing-to-rare-external-destinations",
+      "title": "Beaconing to rare external destinations",
+      "tactic": "Command and Control",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1071.001",
+          "name": "Web Protocols"
+        },
+        {
+          "id": "T1573",
+          "name": "Encrypted Channel"
+        }
+      ],
+      "hypothesis": "An implant checks in with its C2 server at regular intervals, so an internal host connects to the same rare external destination during most hours of the day.",
+      "dataSources": {
+        "qradar": [
+          "QFlow / network flows",
+          "firewall logs"
+        ],
+        "elastic": [
+          "Network flow",
+          "firewall or Zeek conn logs",
+          "Elastic Defend network events"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT sourceip,\n       destinationip,\n       destinationport,\n       COUNT(*) AS flows,\n       AVG(sourcebytes) AS avg_bytes_out,\n       DATEFORMAT(MIN(starttime), 'yyyy-MM-dd HH:mm:ss') AS first_seen,\n       DATEFORMAT(MAX(starttime), 'yyyy-MM-dd HH:mm:ss') AS last_seen\nFROM flows\nWHERE NOT INCIDR('10.0.0.0/8', destinationip)\n  AND NOT INCIDR('172.16.0.0/12', destinationip)\n  AND NOT INCIDR('192.168.0.0/16', destinationip)\nGROUP BY sourceip, destinationip, destinationport\nHAVING flows >= 200 AND avg_bytes_out < 2000\nORDER BY flows DESC\nLAST 24 HOURS",
+        "elastic_kql": "event.category:network and network.direction:(outbound or egress)\n  and not destination.ip:(\"10.0.0.0/8\" or \"172.16.0.0/12\" or \"192.168.0.0/16\" or \"127.0.0.0/8\")",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 24 hours\n  AND destination.ip IS NOT NULL\n  AND NOT CIDR_MATCH(destination.ip, \"10.0.0.0/8\", \"172.16.0.0/12\", \"192.168.0.0/16\", \"127.0.0.0/8\")\n| EVAL slot = DATE_TRUNC(5 minutes, @timestamp)\n| STATS conns = COUNT(*), bytes = SUM(source.bytes) BY source.ip, destination.ip, destination.port, slot\n| STATS active_slots = COUNT(*), total_conns = SUM(conns), avg_bytes = AVG(bytes) BY source.ip, destination.ip, destination.port\n| WHERE active_slots >= 144\n| SORT active_slots DESC"
+      },
+      "triage": [
+        "The ES|QL version counts the 5-minute slots with traffic. 144 or more out of 288 means the host talked to that destination for at least half the day.",
+        "Check how many internal hosts talk to the destination. A destination contacted by only one host is far more interesting than a CDN used by everyone.",
+        "Look up the domain or SNI, its registration age and certificate, then find the process behind the connection on the host."
+      ],
+      "falsePositives": [
+        "Update services, telemetry, NTP and monitoring agents. Build an allow list from destinations seen across most of the fleet."
+      ]
+    },
+    {
+      "id": "TH-019",
+      "slug": "th-019-suspicious-dns-long-or-high-volume-subdomains",
+      "file": "TH-019-suspicious-dns-long-or-high-volume-subdomains",
+      "title": "Suspicious DNS (long or high-volume subdomains)",
+      "tactic": "Command and Control",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1071.004",
+          "name": "DNS"
+        },
+        {
+          "id": "T1048.003",
+          "name": "Exfiltration Over Unencrypted Non-C2 Protocol"
+        },
+        {
+          "id": "T1568.002",
+          "name": "Domain Generation Algorithms"
+        }
+      ],
+      "hypothesis": "DNS tunnelling or exfiltration tools encode data in long subdomains and query a lot of unique names under one parent domain.",
+      "dataSources": {
+        "qradar": [
+          "DNS server logs or DNS flows with a \"DNS Query\" property"
+        ],
+        "elastic": [
+          "DNS logs (Zeek",
+          "Packetbeat",
+          "Windows DNS",
+          "Elastic Defend DNS events)"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT sourceip,\n       \"DNS Query\" AS query,\n       STRLEN(\"DNS Query\") AS query_length,\n       DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time\nFROM events\nWHERE \"DNS Query\" IS NOT NULL\n  AND STRLEN(\"DNS Query\") > 70\nORDER BY query_length DESC\nLIMIT 500\nLAST 24 HOURS",
+        "elastic_kql": "dns.question.name:* and not dns.question.registered_domain:(microsoft.com or windows.com or akamaiedge.net)",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 24 hours\n  AND dns.question.name IS NOT NULL\n| EVAL qlen = LENGTH(dns.question.name)\n| STATS queries = COUNT(*), unique_names = COUNT_DISTINCT(dns.question.name), max_len = MAX(qlen)\n        BY dns.question.registered_domain, source.ip\n| WHERE unique_names >= 300 OR max_len >= 70\n| SORT unique_names DESC"
+      },
+      "triage": [
+        "Many unique names with random-looking labels under one rare registered domain is the tunnelling pattern.",
+        "Check the record types. TXT and NULL-heavy traffic to one domain is suspicious.",
+        "Find the process issuing the queries (Sysmon event 22, or Elastic Defend DNS events include process.name)."
+      ],
+      "falsePositives": [
+        "CDNs, anti-virus reputation lookups and some cloud services (for example *.sophosxl.net, *.mcafee.com) use long encoded subdomains. Allow-list them by registered domain."
+      ]
+    },
+    {
+      "id": "TH-020",
+      "slug": "th-020-unusually-large-outbound-data-transfer",
+      "file": "TH-020-unusually-large-outbound-data-transfer",
+      "title": "Unusually large outbound data transfer",
+      "tactic": "Exfiltration",
+      "severity": "medium",
+      "techniques": [
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service"
+        }
+      ],
+      "hypothesis": "An attacker stages data and uploads it to an external server or cloud storage, so one host sends far more bytes out than usual.",
+      "dataSources": {
+        "qradar": [
+          "QFlow / network flows",
+          "firewall logs with byte counts"
+        ],
+        "elastic": [
+          "Network flow",
+          "firewall or Zeek conn logs"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT sourceip,\n       destinationip,\n       SUM(sourcebytes) AS bytes_out,\n       COUNT(*) AS flows\nFROM flows\nWHERE NOT INCIDR('10.0.0.0/8', destinationip)\n  AND NOT INCIDR('172.16.0.0/12', destinationip)\n  AND NOT INCIDR('192.168.0.0/16', destinationip)\nGROUP BY sourceip, destinationip\nHAVING bytes_out > 524288000\nORDER BY bytes_out DESC\nLAST 24 HOURS",
+        "elastic_kql": "event.category:network and source.bytes > 104857600\n  and not destination.ip:(\"10.0.0.0/8\" or \"172.16.0.0/12\" or \"192.168.0.0/16\")",
+        "elastic_esql": "FROM logs-*\n| WHERE @timestamp > NOW() - 24 hours\n  AND source.bytes IS NOT NULL\n  AND NOT CIDR_MATCH(destination.ip, \"10.0.0.0/8\", \"172.16.0.0/12\", \"192.168.0.0/16\", \"127.0.0.0/8\")\n| STATS bytes_out = SUM(source.bytes), flows = COUNT(*) BY source.ip, destination.ip\n| EVAL mb_out = bytes_out / 1048576\n| WHERE mb_out > 500\n| SORT mb_out DESC"
+      },
+      "triage": [
+        "Compare against the host's own baseline (run the same query for the previous week).",
+        "Servers that never upload, or uploads at night to file-sharing or cloud storage domains (mega, transfer.sh, anonfiles, personal cloud drives), deserve a closer look.",
+        "Check for archiving tools (7z, rar, makecab) on the host before the transfer."
+      ],
+      "falsePositives": [
+        "Backups, video calls, software builds and cloud sync clients. Exclude the known backup destinations."
+      ]
+    },
+    {
+      "id": "TH-021",
+      "slug": "th-021-shadow-copy-and-backup-deletion",
+      "file": "TH-021-shadow-copy-and-backup-deletion",
+      "title": "Shadow copy and backup deletion",
+      "tactic": "Impact",
+      "severity": "high",
+      "techniques": [
+        {
+          "id": "T1490",
+          "name": "Inhibit System Recovery"
+        }
+      ],
+      "hypothesis": "Ransomware operators delete volume shadow copies and backup catalogues just before encrypting, so that the victim can't recover.",
+      "dataSources": {
+        "qradar": [
+          "Windows Security 4688",
+          "Sysmon event 1"
+        ],
+        "elastic": [
+          "Elastic Defend process events",
+          "Sysmon event 1"
+        ]
+      },
+      "queries": {
+        "qradar_aql": "SELECT DATEFORMAT(starttime, 'yyyy-MM-dd HH:mm:ss') AS event_time,\n       LOGSOURCENAME(logsourceid) AS log_source,\n       username,\n       \"Process Name\" AS process,\n       \"Process CommandLine\" AS command_line\nFROM events\nWHERE LOGSOURCETYPENAME(devicetype) ILIKE '%Windows%'\n  AND (\"EventID\" = '1' OR \"EventID\" = '4688')\n  AND ((\"Process CommandLine\" ILIKE '%vssadmin%' AND \"Process CommandLine\" ILIKE '%delete%shadows%')\n       OR (\"Process CommandLine\" ILIKE '%vssadmin%' AND \"Process CommandLine\" ILIKE '%resize%shadowstorage%')\n       OR (\"Process CommandLine\" ILIKE '%wmic%' AND \"Process CommandLine\" ILIKE '%shadowcopy%delete%')\n       OR (\"Process CommandLine\" ILIKE '%wbadmin%' AND \"Process CommandLine\" ILIKE '%delete%catalog%')\n       OR (\"Process CommandLine\" ILIKE '%bcdedit%' AND \"Process CommandLine\" ILIKE '%recoveryenabled%no%')\n       OR (\"Process CommandLine\" ILIKE '%Win32_ShadowCopy%' AND \"Process CommandLine\" ILIKE '%Delete%'))\nORDER BY starttime DESC\nLAST 7 DAYS",
+        "elastic_kql": "event.category:process and event.type:start\n  and process.command_line:(*vssadmin*delete*shadows* or *vssadmin*resize*shadowstorage* or *shadowcopy*delete*\n                            or *wbadmin*delete*catalog* or *bcdedit*recoveryenabled*No* or *bcdedit*recoveryenabled*no*\n                            or *Win32_ShadowCopy*Delete*)",
+        "elastic_eql": "process where event.type == \"start\" and\n  process.command_line : (\"*vssadmin*delete*shadows*\", \"*vssadmin*resize*shadowstorage*\", \"*shadowcopy*delete*\",\n                          \"*wbadmin*delete*catalog*\", \"*bcdedit*recoveryenabled*no*\", \"*Win32_ShadowCopy*Delete*\")"
+      },
+      "triage": [
+        "Treat this as a live ransomware incident. Isolate the host and check for the same command on other hosts in the last hour.",
+        "Identify the account and the parent process, and find how they got there (TH-014 and TH-015)."
+      ],
+      "falsePositives": [
+        "Very rare. Some backup products resize shadow storage. Confirm with the backup team."
+      ]
+    }
+  ]
+}

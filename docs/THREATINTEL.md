@@ -1,6 +1,6 @@
 # Threat intel
 
-Curated threat actor profiles at `/threatintel` and `/threatintel/[slug]`. Everything lives in the repo: there is no database table and no admin screen.
+Curated threat actor profiles at `/threatintel` and `/threatintel/[slug]`, and threat hunts at `/threatintel/hunts` and `/threatintel/hunts/[slug]`. Everything lives in the repo: there is no database table and no admin screen.
 
 ## Add or update an actor
 
@@ -14,6 +14,21 @@ Curated threat actor profiles at `/threatintel` and `/threatintel/[slug]`. Every
 5. Run `npm test`. It checks that ids, sources and artwork are in place.
 
 The sitemap and filters pick up new entries by themselves.
+
+## Hunts
+
+The hunts come from [threat-hunting-queries](https://github.com/Cyb0rgbytes/threat-hunting-queries). Edit them there, then copy them here:
+
+```bash
+node scripts/sync-hunts.mjs ../threat-hunting-queries
+```
+
+It writes `src/lib/threatintel/hunts.json` and records the commit it copied. Don't edit that file by hand.
+
+Each actor's `hunts` lists up to five matches, reviewed by hand. Add one only when both are true:
+
+1. MITRE ATT&CK lists the technique for that group, and its description there supports the `why` line.
+2. The hunt's queries would plausibly catch what that description says. A shared technique id isn't enough: Valid Accounts (T1078) matches a brute-force hunt, but a group that uses stolen passwords never triggers it.
 
 ## Artwork
 

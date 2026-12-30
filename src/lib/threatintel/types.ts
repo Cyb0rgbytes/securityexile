@@ -21,6 +21,31 @@ export type Sector = keyof typeof SECTORS;
 
 export type Technique = { id: string; name: string; tactic: string; use: string };
 
+/** A hunt for something the group is documented doing. How to choose them: docs/THREATINTEL.md. */
+export type ActorHunt = {
+  /** Hunt id, e.g. TH-002. */
+  id: string;
+  /** The technique behind the match: ATT&CK lists it for the group, and the hunt covers it. */
+  technique: string;
+  why: string;
+};
+
+export type Hunt = {
+  id: string;
+  slug: string;
+  /** File name in the hunts repo, without the extension. */
+  file: string;
+  title: string;
+  tactic: string;
+  severity: "low" | "medium" | "high" | "critical";
+  techniques: { id: string; name: string }[];
+  hypothesis: string;
+  dataSources: { qradar: string[]; elastic: string[] };
+  queries: { qradar_aql: string; elastic_kql: string; elastic_eql?: string; elastic_esql?: string };
+  triage: string[];
+  falsePositives: string[];
+};
+
 export type Actor = {
   slug: string;
   name: string;
@@ -41,5 +66,6 @@ export type Actor = {
   techniques: Technique[];
   tools: { name: string; detail: string }[];
   defenses: { title: string; detail: string }[];
+  hunts: ActorHunt[];
   sources: { title: string; url: string }[];
 };

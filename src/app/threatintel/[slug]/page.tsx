@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActorCard } from "@/components/threatintel/ActorCard";
 import { ActorImage } from "@/components/threatintel/ActorImage";
+import { HuntRow } from "@/components/threatintel/HuntRow";
 import { ACTORS, ATTACK_VERSION } from "@/lib/threatintel/actors";
 import { findActor, techniqueUrl } from "@/lib/threatintel/filter";
+import { huntsFor, uncoveredTechniques } from "@/lib/threatintel/hunts";
 import { MOTIVATIONS, ORIGINS, SECTORS } from "@/lib/threatintel/types";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -42,6 +44,7 @@ export default async function ActorPage({ params }: Props) {
     ["Target sectors", actor.sectors.map((s) => SECTORS[s]).join(", ")],
     ["Target regions", actor.regions ?? "Not specified in our sources"],
   ];
+  const uncovered = uncoveredTechniques(actor);
   // The next four in display order, wrapping around.
   const at = ACTORS.indexOf(actor);
   const others = [1, 2, 3, 4].map((n) => ACTORS[(at + n) % ACTORS.length]);
@@ -143,6 +146,20 @@ export default async function ActorPage({ params }: Props) {
           <DetailList items={actor.defenses} />
         </section>
       </div>
+
+      <section aria-labelledby="hunts" className="mt-16">
+        <h2 id="hunts" className={h2}>How to hunt this</h2>
+        <p className="mt-2 max-w-3xl text-sm text-fg-muted">
+          Each hunt looks for a technique this group is documented using. A hit is a lead to investigate, not proof that it was them.
+        </p>
+        <ul className="mt-4">{huntsFor(actor).map((m) => <HuntRow key={m.id} hunt={m.hunt} note={m.why} />)}</ul>
+        {uncovered.length > 0 && (
+          <p className="mt-4 max-w-3xl text-sm text-fg-muted">
+            Not covered by these hunts: {uncovered.map((t) => `${t.name} (${t.id})`).join(", ")}.
+          </p>
+        )}
+        <Link href="/threatintel/hunts" className="mt-4 inline-block py-1 text-green hover:text-green-bright">See all hunts <span aria-hidden="true">→</span></Link>
+      </section>
 
       <section aria-labelledby="sources" className="mt-16 max-w-3xl">
         <h2 id="sources" className={h2}>Sources</h2>
