@@ -16,10 +16,10 @@ export function CallToAction({ t }: { t: Dict }) {
           </h2>
           <p className="mt-5 max-w-md text-fg-muted">{t.cta.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <NeonButton href="/sign-up" variant="danger">
+            <NeonButton href="/sign-up" prefetch={false} variant="danger">
               {t.cta.create}
             </NeonButton>
-            <NeonButton href="/writeups" variant="ghost">
+            <NeonButton href="/writeups" prefetch={false} variant="ghost">
               {t.cta.read}
             </NeonButton>
             <NeonButton href={DISCORD_INVITE_URL} variant="ghost">

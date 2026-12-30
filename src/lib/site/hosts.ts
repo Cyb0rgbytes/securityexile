@@ -27,6 +27,14 @@ export const LABS_HOST = "labs.securityexile.com";
 const APEX_PATHS = [/^\/$/, /^\/(security|terms|privacy|rules|ar|agents)\/?$/, /^\/ar\/(terms|privacy|rules)\/?$/, /^\/(robots\.txt|sitemap\.xml|auth\.md|icon\.png|apple-icon\.png|opengraph-image.*)$/, /^\/__clerk(\/|$)/];
 
 /**
+ * Whether the apex serves this path. Links from these pages into the app must not prefetch:
+ * they redirect to the other host, and connect-src blocks the fetch. Clicking them works.
+ */
+export function isApexPath(pathname: string): boolean {
+  return APEX_PATHS.some((re) => re.test(pathname));
+}
+
+/**
  * Where a request should go instead, or null to serve it here.
  * `enabled` is the HOST_SPLIT switch: off until the apex is a Worker custom domain,
  * otherwise app "/" → apex and the old apex → app redirect would loop.
@@ -36,7 +44,7 @@ export function hostRedirect(url: URL, opts: { enabled: boolean; signedIn: boole
   const host = url.hostname.toLowerCase();
   const rest = `${url.pathname}${url.search}`;
   if (host === `www.${APEX_HOST}`) return `${SITE_ORIGIN}${rest}`;
-  if (host === APEX_HOST) return APEX_PATHS.some((re) => re.test(url.pathname)) ? null : `${APP_ORIGIN}${rest}`;
+  if (host === APEX_HOST) return isApexPath(url.pathname) ? null : `${APP_ORIGIN}${rest}`;
   if (host === APP_HOST && url.pathname === "/") return opts.signedIn ? `${APP_ORIGIN}/writeups${url.search}` : `${SITE_ORIGIN}/${url.search}`;
   return null;
 }

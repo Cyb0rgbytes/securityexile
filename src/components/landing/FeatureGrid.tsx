@@ -35,6 +35,7 @@ export function FeatureGrid({ t }: { t: Dict }) {
           <p className="mt-3 max-w-md leading-relaxed text-fg-muted">{lead.body}</p>
           <Link
             href="/writeups"
+            prefetch={false}
             className="relative mt-8 inline-block font-display text-sm font-semibold text-green-bright underline decoration-green/40 underline-offset-4 hover:decoration-green-bright"
           >
             {lead.link}
