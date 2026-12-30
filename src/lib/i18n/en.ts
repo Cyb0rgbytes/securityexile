@@ -24,6 +24,12 @@ export const en = {
     none: "The next event is announced on Discord first.",
     noneCta: "Join the Discord",
   },
+  threatIntel: {
+    heading: "Threat intel",
+    lead: "Know who you're up against.",
+    body: "Profiles of the groups behind real attacks: who they target, the techniques and tools they use, and how to stop them.",
+    open: "Explore threat actors",
+  },
   features: {
     heading: "What's inside",
     lead: {
