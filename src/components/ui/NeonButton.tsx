@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HomeLink } from "@/components/layout/HomeLink";
 import { AppLink } from "./AppLink";
 
 type Variant = "primary" | "danger" | "ghost";
@@ -25,7 +26,8 @@ interface Props {
 }
 
 export function NeonButton({ href, children, variant = "primary", className = "", toApp = false }: Props) {
-  const Anchor = toApp ? AppLink : Link;
+  // Home can be on the other host too, depending on who is looking (see HomeLink).
+  const Anchor = toApp ? AppLink : href === "/" ? HomeLink : Link;
   return (
     <Anchor href={href} className={`${base} ${variants[variant]} ${className}`}>
       {children}
