@@ -51,6 +51,17 @@ export function hostRedirect(url: URL, opts: { enabled: boolean; signedIn: boole
 }
 
 /**
+ * Whether opening `href` from the page at `from` ends up on another host. Client-side
+ * navigation can't do that (connect-src blocks the redirected fetch), so callers load the page
+ * instead. Without `signedIn` a member's "/" counts as leaving, which only costs a full load.
+ */
+export function leavesHost(href: string, from: string, { signedIn = false } = {}): boolean {
+  const url = new URL(href, from);
+  const target = hostRedirect(url, { enabled: true, signedIn }) ?? url.href;
+  return new URL(target).origin !== new URL(from).origin;
+}
+
+/**
  * Internal path to render for ctf./labs. while they are holding pages, or null.
  * Not behind HOST_SPLIT: those hosts only reach this Worker once their custom domains are
  * attached, which is exactly when the holding page should show. Assets and Next internals

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostRedirect, hostRewrite, isApexPath } from "./hosts";
+import { hostRedirect, hostRewrite, isApexPath, leavesHost } from "./hosts";
 import { NAV } from "./nav";
 
 describe("isApexPath", () => {
@@ -65,5 +65,26 @@ describe("hostRedirect", () => {
     expect(go("https://app.securityexile.com/writeups")).toBeNull();
     expect(go("http://localhost:3000/")).toBeNull();
     expect(go("https://securityexile.example.workers.dev/")).toBeNull();
+  });
+});
+
+describe("leavesHost", () => {
+  const APEX = "https://securityexile.com/ar";
+  const APP = "https://app.securityexile.com/threatintel?x=1";
+  it("apex to the app leaves, for everything in the navigation", () => {
+    for (const { href } of NAV) expect(leavesHost(href, APEX)).toBe(true);
+  });
+  it("apex to its own pages stays", () => {
+    for (const p of ["/", "/ar", "/terms"]) expect(leavesHost(p, APEX)).toBe(false);
+  });
+  it("the logo in the app leaves for visitors and stays for members", () => {
+    expect(leavesHost("/", APP)).toBe(true);
+    expect(leavesHost("/", APP, { signedIn: true })).toBe(false);
+  });
+  it("app pages stay within the app, policy pages included", () => {
+    for (const p of ["/writeups", "/terms", "/ar"]) expect(leavesHost(p, APP)).toBe(false);
+  });
+  it("dev and previews have one host", () => {
+    for (const p of ["/", "/writeups"]) expect(leavesHost(p, "http://localhost:8787/")).toBe(false);
   });
 });
