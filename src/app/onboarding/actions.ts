@@ -6,6 +6,7 @@ import { getMember } from "@/lib/auth/member";
 import { getDb } from "@/lib/db/client";
 import { isUniqueViolation } from "@/lib/db/errors";
 import { users } from "@/lib/db/schema";
+import { sendWelcome } from "@/lib/email/welcome";
 import { handleSchema } from "@/lib/validation/handle";
 
 export interface ClaimHandleState {
@@ -41,5 +42,7 @@ export async function claimHandle(_prev: ClaimHandleState, form: FormData): Prom
     throw e;
   }
 
+  // Never lets an email problem undo a claimed handle.
+  await sendWelcome(member.id, handle).catch(() => console.error("Welcome email skipped"));
   redirect(`/u/${handle}`);
 }

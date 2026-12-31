@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.ts",
   // Must match the Worker name in the Cloudflare dashboard (Workers Builds).
   "name": "securityexile",
   "compatibility_date": "2026-09-01",
@@ -47,7 +47,9 @@
   // Used as a burst guard in front of the KV windows (see src/lib/security/rate-limit.ts).
   "ratelimits": [
     { "name": "RL_STRICT", "namespace_id": "1001", "simple": { "limit": 3, "period": 10 } },
-    { "name": "RL_BURST", "namespace_id": "1002", "simple": { "limit": 10, "period": 10 } }
+    { "name": "RL_BURST", "namespace_id": "1002", "simple": { "limit": 10, "period": 10 } },
+    // Page counts and browser error reports (src/lib/observe/relay.ts), by IP.
+    { "name": "RL_RELAY", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } }
   ],
   "r2_buckets": [
     {
@@ -56,11 +58,20 @@
       "bucket_name": "security-exile-uploads"
     }
   ],
+  // The version id, used as the Sentry release when BUILD_SHA is not set.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "vars": {
     // Public origin for uploaded files. next dev ignores it and uses /dev-files (see src/lib/writeups/files.ts).
     "FILES_ORIGIN": "https://files.securityexile.com",
     // Apex/app host split in src/proxy.ts. Turn "on" only after securityexile.com is a Worker
     // custom domain and the old apex → app redirect rule is gone (docs/DOMAINS.md), or it loops.
-    "HOST_SPLIT": "on"
+    "HOST_SPLIT": "on",
+    // Page counts, error reports and email (docs/INTEGRATIONS.md). The key and the
+    // DSN are public by design; empty means off. RESEND_API_KEY is a secret.
+    "POSTHOG_KEY": "",
+    "POSTHOG_HOST": "https://eu.i.posthog.com",
+    "SENTRY_DSN": "",
+    "SENTRY_ENVIRONMENT": "production",
+    "EMAIL_FROM": "Security Exile <hello@mail.securityexile.com>"
   }
 }

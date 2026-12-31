@@ -9,6 +9,7 @@ import { SIGN_IN_URL, SIGN_UP_URL, usesAccountPortal } from "@/lib/auth/urls";
 import { APP_ORIGIN, SITE_ORIGIN } from "@/lib/site/hosts";
 import { AGENT_META } from "@/lib/agents/site";
 import { WebMcpTools } from "@/components/agents/WebMcpTools";
+import { Observe } from "@/components/observe/Observe";
 import { FxProvider } from "@/lib/fx/FxProvider";
 import { fxInitScript } from "@/lib/fx/init-script";
 import { ShinobiBackdrop } from "@/components/fx/ShinobiBackdrop";
@@ -118,6 +119,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <ShinobiBackdrop />
             <CommandPalette commands={commandsFor(lang)} t={dict.chrome.palette} />
             <WebMcpTools />
+            <Observe />
             <Header lang={lang} />
             <main id="main" className="flex-1">
               {children}

@@ -3,7 +3,7 @@
  * Drafts pending the owner's legal review (Build Plan p1-06, p1-07). Keep section ids
  * identical across languages; the i18n test checks it.
  */
-export const LEGAL_UPDATED = "2026-10-24";
+export const LEGAL_UPDATED = "2026-12-31";
 
 export interface LegalSection {
   id: string;
@@ -182,6 +182,8 @@ const privacyEn: LegalDoc = {
         "Uploads: images you add to writeups.",
         "Security data: a log of privileged actions (audit log), invite-code attempts with a one-way hash of your IP address, and short-lived rate-limit counters.",
         "Technical logs kept by our host (Cloudflare) when you load a page.",
+        "Page counts: which public or member page was opened, the site you came from, and your browser, system, screen size, language and time zone. No account, name or email, and nothing stored in your browser.",
+        "Error reports: when something breaks, the error, where in our code it happened and the page address, with email addresses, keys and private links removed.",
         "When the CTF arena and labs open, we will also store competition results and lab activity (which lab you launched and when). This policy will be updated before then.",
       ],
     },
@@ -192,13 +194,15 @@ const privacyEn: LegalDoc = {
         "To run the platform and show your content and profile to the community (to perform our agreement with you).",
         "To keep the platform secure, prevent abuse and investigate reports (our legitimate interest).",
         "To send you service messages about your account or events you joined.",
+        "To see which pages are useful and fix what breaks (our legitimate interest).",
       ],
     },
     {
       id: "share",
       heading: "4. Who processes it",
       body: [
-        "Clerk (sign-in and accounts) and Cloudflare (hosting, database, file storage) process data for us under their own security and privacy terms. If you sign in with Discord or GitHub, they share your basic profile with us. We don't use advertising or analytics trackers.",
+        "Clerk (sign-in and accounts) and Cloudflare (hosting, database, file storage) process data for us under their own security and privacy terms. If you sign in with Discord or GitHub, they share your basic profile with us.",
+        "PostHog (page counts and loading speed, stored in the EU), Sentry (error reports) and Resend (sending our emails, using your email address) also process data for us. To count each visitor once a day, PostHog turns the network address and browser into a code that changes daily, then drops the address. Turn on Do Not Track or Global Privacy Control in your browser and we don't count your visits. We use no advertising trackers.",
         "These providers may process data outside the UAE.",
       ],
     },
@@ -223,7 +227,7 @@ const privacyEn: LegalDoc = {
     {
       id: "cookies",
       heading: "7. Cookies and local storage",
-      body: ["We use only the cookies needed to keep you signed in (set by Clerk), plus your effects preference stored in your browser. No tracking cookies."],
+      body: ["We use only the cookies needed to keep you signed in (set by Clerk), plus your effects preference stored in your browser. Our page counts use no cookies or browser storage. No tracking cookies."],
     },
     {
       id: "children",
@@ -257,6 +261,8 @@ const privacyAr: LegalDoc = {
         "الملفات المرفوعة: الصور التي تضيفها إلى الحلول.",
         "بيانات أمنية: سجل بالإجراءات ذات الصلاحيات (سجل التدقيق)، ومحاولات استخدام رموز الدعوة مع تجزئة أحادية الاتجاه لعنوان IP الخاص بك، وعدّادات قصيرة الأمد لحدود الاستخدام.",
         "سجلات تقنية يحتفظ بها مزوّد الاستضافة (Cloudflare) عند تحميلك لأي صفحة.",
+        "إحصاء الصفحات: الصفحة التي فُتحت، والموقع الذي جئت منه، ومتصفحك ونظامك وحجم شاشتك ولغتك ومنطقتك الزمنية. دون حساب أو اسم أو بريد، ودون تخزين أي شيء في متصفحك.",
+        "تقارير الأخطاء: عند حدوث خلل، نسجّل الخطأ وموضعه في شيفرتنا وعنوان الصفحة، بعد إزالة عناوين البريد والمفاتيح والروابط الخاصة.",
         "عند افتتاح ساحة CTF والمختبرات سنخزّن أيضًا نتائج المسابقات ونشاط المختبرات (أي مختبر شغّلته ومتى). وسنحدّث هذه السياسة قبل ذلك.",
       ],
     },
@@ -267,13 +273,15 @@ const privacyAr: LegalDoc = {
         "لتشغيل المنصة وعرض محتواك وملفك على المجتمع (تنفيذًا لاتفاقنا معك).",
         "لحماية المنصة ومنع إساءة الاستخدام والتحقيق في البلاغات (مصلحتنا المشروعة).",
         "لإرسال رسائل خدمية تخص حسابك أو الفعاليات التي انضممت إليها.",
+        "لمعرفة الصفحات المفيدة وإصلاح الأعطال (مصلحتنا المشروعة).",
       ],
     },
     {
       id: "share",
       heading: "4. من يعالج بياناتك",
       body: [
-        "تعالج Clerk (تسجيل الدخول والحسابات) وCloudflare (الاستضافة وقاعدة البيانات وتخزين الملفات) البيانات نيابةً عنا وفق شروط الأمان والخصوصية الخاصة بهما. إذا سجّلت الدخول عبر ديسكورد أو GitHub فإنهما يشاركان ملفك الأساسي معنا. لا نستخدم أدوات تتبّع إعلانية أو تحليلية.",
+        "تعالج Clerk (تسجيل الدخول والحسابات) وCloudflare (الاستضافة وقاعدة البيانات وتخزين الملفات) البيانات نيابةً عنا وفق شروط الأمان والخصوصية الخاصة بهما. إذا سجّلت الدخول عبر ديسكورد أو GitHub فإنهما يشاركان ملفك الأساسي معنا.",
+        "تعالج أيضًا PostHog (إحصاء الصفحات وسرعة تحميلها، ويُخزَّن في الاتحاد الأوروبي) وSentry (تقارير الأخطاء) وResend (إرسال رسائلنا إلى بريدك) البيانات نيابةً عنا. ولإحصاء كل زائر مرة واحدة يوميًا، يحوّل PostHog عنوان الشبكة والمتصفح إلى رمز يتغيّر كل يوم ثم يتخلّص من العنوان. فعّل Do Not Track أو Global Privacy Control في متصفحك ولن نُحصي زياراتك. لا نستخدم أدوات تتبّع إعلانية.",
         "قد يعالج هؤلاء المزوّدون البيانات خارج دولة الإمارات.",
       ],
     },
@@ -298,7 +306,7 @@ const privacyAr: LegalDoc = {
     {
       id: "cookies",
       heading: "7. ملفات تعريف الارتباط والتخزين المحلي",
-      body: ["لا نستخدم إلا ملفات تعريف الارتباط اللازمة لإبقائك مسجّل الدخول (تضعها Clerk)، إضافةً إلى تفضيل المؤثرات البصرية المحفوظ في متصفحك. لا ملفات تتبّع."],
+      body: ["لا نستخدم إلا ملفات تعريف الارتباط اللازمة لإبقائك مسجّل الدخول (تضعها Clerk)، إضافةً إلى تفضيل المؤثرات البصرية المحفوظ في متصفحك. إحصاء الصفحات لا يستخدم ملفات تعريف ارتباط ولا تخزين المتصفح. لا ملفات تتبّع."],
     },
     {
       id: "children",
