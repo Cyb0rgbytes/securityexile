@@ -266,7 +266,7 @@ export async function setRoster(slug: string, _prev: ActionState, form: FormData
     ...rosterDelta(registration.roster, picked).flatMap((id) => recountXp(db, id)),
   ]);
   // Only members newly on the roster can have earned something; badges are never taken back.
-  for (const id of picked.filter((p) => !registration.roster.includes(p))) await awardBadges(db, id);
+  await Promise.all(picked.filter((p) => !registration.roster.includes(p)).map((id) => awardBadges(db, id)));
   revalidateEvent(event.slug);
   return { ok: `Roster saved (${picked.length} playing).` };
 }

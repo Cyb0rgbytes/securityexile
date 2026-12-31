@@ -34,8 +34,9 @@ const jobs = [
   // Next.js file-convention icons (src/app/icon.png, apple-icon.png)
   falcon
     .clone()
-    .resize({ width: 512, height: 512, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
+    // Every visitor downloads this one, so it stays small.
+    .resize({ width: 192, height: 192, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png({ palette: true, quality: 90, effort: 10 })
     .toFile("src/app/icon.png"),
   falcon
     .clone()

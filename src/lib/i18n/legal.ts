@@ -202,7 +202,7 @@ const privacyEn: LegalDoc = {
       heading: "4. Who processes it",
       body: [
         "Clerk (sign-in and accounts) and Cloudflare (hosting, database, file storage) process data for us under their own security and privacy terms. If you sign in with Discord or GitHub, they share your basic profile with us.",
-        "PostHog (page counts, stored in the EU), Sentry (error reports) and Resend (sending our emails, using your email address) also process data for us. To count each visitor once a day, PostHog turns the network address and browser into a code that changes daily, then drops the address. Turn on Do Not Track or Global Privacy Control in your browser and we don't count your visits. We use no advertising trackers.",
+        "PostHog (page counts and loading speed, stored in the EU), Sentry (error reports) and Resend (sending our emails, using your email address) also process data for us. To count each visitor once a day, PostHog turns the network address and browser into a code that changes daily, then drops the address. Turn on Do Not Track or Global Privacy Control in your browser and we don't count your visits. We use no advertising trackers.",
         "These providers may process data outside the UAE.",
       ],
     },
@@ -281,7 +281,7 @@ const privacyAr: LegalDoc = {
       heading: "4. من يعالج بياناتك",
       body: [
         "تعالج Clerk (تسجيل الدخول والحسابات) وCloudflare (الاستضافة وقاعدة البيانات وتخزين الملفات) البيانات نيابةً عنا وفق شروط الأمان والخصوصية الخاصة بهما. إذا سجّلت الدخول عبر ديسكورد أو GitHub فإنهما يشاركان ملفك الأساسي معنا.",
-        "تعالج أيضًا PostHog (إحصاء الصفحات، ويُخزَّن في الاتحاد الأوروبي) وSentry (تقارير الأخطاء) وResend (إرسال رسائلنا إلى بريدك) البيانات نيابةً عنا. ولإحصاء كل زائر مرة واحدة يوميًا، يحوّل PostHog عنوان الشبكة والمتصفح إلى رمز يتغيّر كل يوم ثم يتخلّص من العنوان. فعّل Do Not Track أو Global Privacy Control في متصفحك ولن نُحصي زياراتك. لا نستخدم أدوات تتبّع إعلانية.",
+        "تعالج أيضًا PostHog (إحصاء الصفحات وسرعة تحميلها، ويُخزَّن في الاتحاد الأوروبي) وSentry (تقارير الأخطاء) وResend (إرسال رسائلنا إلى بريدك) البيانات نيابةً عنا. ولإحصاء كل زائر مرة واحدة يوميًا، يحوّل PostHog عنوان الشبكة والمتصفح إلى رمز يتغيّر كل يوم ثم يتخلّص من العنوان. فعّل Do Not Track أو Global Privacy Control في متصفحك ولن نُحصي زياراتك. لا نستخدم أدوات تتبّع إعلانية.",
         "قد يعالج هؤلاء المزوّدون البيانات خارج دولة الإمارات.",
       ],
     },
