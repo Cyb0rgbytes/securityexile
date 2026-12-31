@@ -6,8 +6,9 @@ import type { ReactNode } from "react";
 import { leavesHost } from "@/lib/site/hosts";
 
 /**
- * The header logo. From the app, home is the landing on the apex for visitors but the feed on
- * this host for members, so whether it leaves the host is only known at click time.
+ * A link home: the header logo, and any NeonButton to "/". From the app, home is the landing on
+ * the apex for visitors but the feed on this host for members, so whether it leaves the host is
+ * only known at click time.
  */
 export function HomeLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   const { isSignedIn } = useAuth();
