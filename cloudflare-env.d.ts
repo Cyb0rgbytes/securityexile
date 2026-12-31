@@ -7,6 +7,14 @@ interface __BaseEnv_CloudflareEnv {
 	DB: D1Database;
 	RL_STRICT: RateLimit;
 	RL_BURST: RateLimit;
+	RL_RELAY: RateLimit;
+	CF_VERSION_METADATA: WorkerVersionMetadata;
+	POSTHOG_KEY: string;
+	POSTHOG_HOST: string;
+	SENTRY_DSN: string;
+	SENTRY_ENVIRONMENT: string;
+	EMAIL_FROM: string;
+	EMAIL_REPLY_TO?: string;
 	ASSETS: Fetcher;
 	FILES_ORIGIN: "https://files.securityexile.com";
 	INVITE_PEPPER: string;
