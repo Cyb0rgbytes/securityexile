@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Chakra_Petch, IBM_Plex_Sans, IBM_Plex_Sans_Arabic, JetBrains_Mono, Shippori_Mincho } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
 import { clerkAppearance } from "@/lib/auth/appearance";
+import { hasSessionCookie } from "@/lib/auth/clerk-ui";
 import { getDict, type Lang } from "@/lib/i18n";
 import { SIGN_IN_URL, SIGN_UP_URL, usesAccountPortal } from "@/lib/auth/urls";
 import { APP_ORIGIN, SITE_ORIGIN } from "@/lib/site/hosts";
@@ -15,6 +15,7 @@ import { fxInitScript } from "@/lib/fx/init-script";
 import { ShinobiBackdrop } from "@/components/fx/ShinobiBackdrop";
 import { CommandPalette } from "@/components/palette/CommandPalette";
 import { commandsFor } from "@/lib/palette/catalog";
+import { ClerkShell } from "@/components/layout/ClerkShell";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SkipLink } from "@/components/layout/SkipLink";
@@ -90,6 +91,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // footer and the [lang="ar"] font rule cover the whole document, not just the page body.
   const lang: Lang = requestHeaders.get("x-lang") === "ar" ? "ar" : "en";
   const dict = getDict(lang);
+  // Without the Account Portal (dev, previews) the sign-in forms render on this site and need it too.
+  const clerkUi = !usesAccountPortal || hasSessionCookie((await cookies()).getAll());
   return (
     <html
       lang={lang}
@@ -105,7 +108,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="flex min-h-full flex-col">
         {/* telemetry off: members' browsers shouldn't report to a third party, and CSP blocks it anyway */}
         {/* Account Portal in production: only our own hosts may be redirect targets after auth. */}
-        <ClerkProvider
+        <ClerkShell
+          ui={clerkUi}
           nonce={nonce}
           appearance={clerkAppearance}
           signInUrl={SIGN_IN_URL}
@@ -127,7 +131,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <Footer lang={lang} />
             <div aria-hidden="true" className="grain" />
           </FxProvider>
-        </ClerkProvider>
+        </ClerkShell>
       </body>
     </html>
   );
