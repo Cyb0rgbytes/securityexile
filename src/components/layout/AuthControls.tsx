@@ -1,7 +1,9 @@
 "use client";
 
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
+import { useClerkUi } from "./ClerkShell";
 
 const ghost =
   "notch notch-sm whitespace-nowrap px-3 py-1.5 font-display text-xs font-semibold text-fg shadow-[inset_0_0_0_1px_var(--se-line-strong)] transition-[color,box-shadow] hover:text-green-bright hover:shadow-[inset_0_0_0_1px_var(--se-green-bright)]";
@@ -18,6 +20,7 @@ function DossierIcon() {
 }
 
 export function AuthControls({ t }: { t: Pick<Dict["chrome"], "signIn" | "join" | "dossier" | "myWriteups" | "bookmarks"> }) {
+  const clerkUi = useClerkUi();
   return (
     <>
       <Show when="signed-out">
@@ -36,13 +39,20 @@ export function AuthControls({ t }: { t: Pick<Dict["chrome"], "signIn" | "join" 
         </SignUpButton>
       </Show>
       <Show when="signed-in">
-        <UserButton>
-          <UserButton.MenuItems>
-            <UserButton.Link label={t.dossier} labelIcon={<DossierIcon />} href="/u/me" />
-            <UserButton.Link label={t.myWriteups} labelIcon={<DossierIcon />} href="/me/writeups" />
-            <UserButton.Link label={t.bookmarks} labelIcon={<DossierIcon />} href="/me/bookmarks" />
-          </UserButton.MenuItems>
-        </UserButton>
+        {clerkUi ? (
+          <UserButton>
+            <UserButton.MenuItems>
+              <UserButton.Link label={t.dossier} labelIcon={<DossierIcon />} href="/u/me" />
+              <UserButton.Link label={t.myWriteups} labelIcon={<DossierIcon />} href="/me/writeups" />
+              <UserButton.Link label={t.bookmarks} labelIcon={<DossierIcon />} href="/me/bookmarks" />
+            </UserButton.MenuItems>
+          </UserButton>
+        ) : (
+          // Signed in from another tab: this page loaded without Clerk's menu.
+          <Link href="/u/me" prefetch={false} className={ghost}>
+            {t.dossier}
+          </Link>
+        )}
       </Show>
     </>
   );
