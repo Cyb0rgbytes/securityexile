@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { redeemSecret } from "@/app/me/actions";
 import type { Dict } from "@/lib/i18n";
 import { filterCommands, type Command } from "@/lib/palette/commands";
+import { leavesHost } from "@/lib/site/hosts";
 
 /** Dispatch on window to open the palette from anywhere (the header button does). */
 export const PALETTE_EVENT = "se:palette";
@@ -50,6 +51,8 @@ export function CommandPalette({ commands, t }: { commands: Command[]; t: Dict["
   function run(command: Command) {
     ref.current?.close();
     if (command.external) window.open(command.href, "_blank", "noopener,noreferrer");
+    // From the apex, app pages are on another host, which router.push can't fetch (CSP).
+    else if (leavesHost(command.href, window.location.href)) window.location.assign(command.href);
     else router.push(command.href);
   }
 
