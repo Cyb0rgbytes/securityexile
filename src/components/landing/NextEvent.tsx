@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Countdown } from "@/components/events/Countdown";
 import { LocalTime } from "@/components/events/LocalTime";
+import { AppLink } from "@/components/ui/AppLink";
 import { getDb } from "@/lib/db/client";
 import { requestNow } from "@/lib/events/clock";
 import { listBoard } from "@/lib/events/queries";
@@ -31,9 +31,9 @@ export async function NextEvent({ t }: { t: Dict }) {
         {next ? (
           <>
             <p className="min-w-0 flex-1 text-fg">
-              <Link href={`/events/${next.slug}`} prefetch={false} className="font-display text-lg font-semibold hover:text-green-bright">
+              <AppLink href={`/events/${next.slug}`} className="font-display text-lg font-semibold hover:text-green-bright">
                 {next.title}
-              </Link>
+              </AppLink>
               <span className="ms-3 text-sm text-fg-muted" dir="ltr">
                 <LocalTime iso={(live ? next.endsAt : next.startsAt).toISOString()} />
               </span>
@@ -41,9 +41,9 @@ export async function NextEvent({ t }: { t: Dict }) {
             <span className="text-sm text-fg-muted">
               <Countdown targetIso={(live ? next.endsAt : next.startsAt).toISOString()} prefix={live ? t.nextEvent.endsIn : t.nextEvent.startsIn} />
             </span>
-            <Link href={`/events/${next.slug}`} prefetch={false} className="font-mono text-sm text-green-bright underline-offset-4 hover:underline">
+            <AppLink href={`/events/${next.slug}`} className="font-mono text-sm text-green-bright underline-offset-4 hover:underline">
               {t.nextEvent.view}
-            </Link>
+            </AppLink>
           </>
         ) : (
           <>
