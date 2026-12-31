@@ -68,9 +68,9 @@
     "HOST_SPLIT": "on",
     // Page counts, error reports and email (docs/INTEGRATIONS.md). The key and the
     // DSN are public by design; empty means off. RESEND_API_KEY is a secret.
-    "POSTHOG_KEY": "",
+    "POSTHOG_KEY": "phc_CWkxV7szoMb4wehaA7BpndK8FfF99tXAjboh8goUb7Ap",
     "POSTHOG_HOST": "https://eu.i.posthog.com",
-    "SENTRY_DSN": "",
+    "SENTRY_DSN": "https://aaf4ac9e5c9513c1c04d68521c92bcb9@o4512696957992960.ingest.de.sentry.io/4512697161613392",
     "SENTRY_ENVIRONMENT": "production",
     "EMAIL_FROM": "Security Exile <hello@mail.securityexile.com>"
   }
