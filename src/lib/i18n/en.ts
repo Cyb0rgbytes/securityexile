@@ -49,7 +49,7 @@ export const en = {
     body: "Sign in with Discord or GitHub, claim a handle, and your dossier starts filling in.",
     create: "Create account",
     discord: "Join the Discord",
-    crestAlt: "Security Exile crest: a falcon with a fingerprint in the colours of the UAE flag",
+    crestAlt: "Security Exile crest: a falcon with neon blue and red wings, carrying a fingerprint drawn as circuit lines",
   },
   footer: {
     tagline: "Hack the planet, responsibly.",

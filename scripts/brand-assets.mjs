@@ -2,13 +2,13 @@
 // Run: node scripts/brand-assets.mjs
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
+import { loadLogo } from "./brand-logo.mjs";
 
-const SRC = "brand-src/Logo.png";
 const OUT = "public/assets/brand";
 await mkdir(OUT, { recursive: true });
 
-// Trim transparent padding once; everything derives from the tight crop.
-const falcon = sharp(await sharp(SRC).trim().png().toBuffer());
+// Cleaned and trimmed once; everything derives from the tight crop.
+const falcon = sharp(await loadLogo());
 const { width, height } = await falcon.metadata();
 console.log(`trimmed logo: ${width}x${height}`);
 
@@ -24,7 +24,7 @@ async function headerMark(w) {
 
 const jobs = [
   // Hero crest
-  falcon.clone().resize({ width: 960 }).webp({ quality: 86, alphaQuality: 90 }).toFile(`${OUT}/falcon-960.webp`),
+  falcon.clone().resize({ width: 960 }).webp({ quality: 76, alphaQuality: 90 }).toFile(`${OUT}/falcon-960.webp`),
   falcon.clone().resize({ width: 480 }).webp({ quality: 84, alphaQuality: 90 }).toFile(`${OUT}/falcon-480.webp`),
   // Header mark
   falcon.clone().resize({ width: 64 }).webp({ quality: 90 }).toFile(`${OUT}/falcon-64.webp`),
