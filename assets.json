@@ -3,7 +3,7 @@
   "brand": [
     {
       "id": "crest",
-      "source": "brand-src/Logo.png (supplied by the community, 1200x1280 transparent PNG)",
+      "source": "brand-src/Logo.png (supplied by the community, 2000x1916 PNG)",
       "files": [
         "public/assets/brand/falcon-960.webp",
         "public/assets/brand/falcon-480.webp",
@@ -12,7 +12,7 @@
         "src/app/apple-icon.png"
       ],
       "script": "scripts/brand-assets.mjs",
-      "notes": "Trimmed to 1200x1113 before resizing."
+      "notes": "Cleaned (background tint, outline scraps) and trimmed to 1997x1866 by scripts/brand-logo.mjs before resizing."
     },
     {
       "id": "background-loop",

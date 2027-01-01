@@ -6,6 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createElement as h } from "react";
 import sharp from "sharp";
 import { ImageResponse } from "next/dist/compiled/@vercel/og/index.node.js";
+import { loadLogo } from "./brand-logo.mjs";
 
 const OUT = "public/assets/brand/social";
 await mkdir(OUT, { recursive: true });
@@ -28,8 +29,10 @@ const fonts = [
   { name: "JetBrains Mono", data: await googleFont("JetBrains Mono", 400), weight: 400, style: "normal" },
 ];
 
+const logo = await loadLogo();
+
 // The crest as a PNG data URL (satori reads PNG/JPEG, not WebP).
-const crest = `data:image/png;base64,${(await sharp("brand-src/Logo.png").trim().resize({ width: 640 }).png().toBuffer()).toString("base64")}`;
+const crest = `data:image/png;base64,${(await sharp(logo).resize({ width: 640 }).png().toBuffer()).toString("base64")}`;
 
 /** One banner layout, scaled by height. `safe` keeps content clear of avatars that platforms overlay on the start edge. */
 function banner({ width, height, safeStart = 0, tagline = true }) {
@@ -79,14 +82,14 @@ const jobs = [
 ];
 
 for (const j of jobs) {
-  const png = Buffer.from(await new ImageResponse(banner(j), { width: j.width, height: j.height, fonts }).arrayBuffer());
+  const raw = await new ImageResponse(banner(j), { width: j.width, height: j.height, fonts }).arrayBuffer();
+  const png = await sharp(Buffer.from(raw)).png({ palette: true, quality: 95, effort: 10 }).toBuffer();
   await writeFile(`${OUT}/${j.file}`, png);
   console.log(`${j.file} ${j.width}x${j.height} ${(png.length / 1024).toFixed(0)} KB`);
 }
 
 // Discord / social avatar: the crest on the page colour, square.
-await sharp("brand-src/Logo.png")
-  .trim()
+await sharp(logo)
   .resize({ width: 420, height: 420, fit: "contain", background: C.bg })
   .extend({ top: 46, bottom: 46, left: 46, right: 46, background: C.bg })
   .flatten({ background: C.bg })

@@ -33,7 +33,7 @@ export function CallToAction({ t }: { t: Dict }) {
           src="/assets/brand/falcon-480.webp"
           alt={t.cta.crestAlt}
           width={480}
-          height={445}
+          height={449}
           loading="lazy"
           className="mx-auto w-48 opacity-90 drop-shadow-[0_0_40px_rgb(34_211_180/0.25)] sm:w-60 md:mx-0"
         />

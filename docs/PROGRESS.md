@@ -129,10 +129,10 @@ Raw originals live in `brand-src/` (git-ignored, large). Shipped derivatives are
 
 | Source | Script | Output |
 |---|---|---|
-| `brand-src/Logo.png` (1200×1280 transparent PNG) | `node scripts/brand-assets.mjs` | `public/assets/brand/falcon-{960,480,64}.webp`, `src/app/icon.png`, `src/app/apple-icon.png` |
+| `brand-src/Logo.png` (2000×1916 PNG, cleaned by `scripts/brand-logo.mjs`) | `node scripts/brand-assets.mjs` | `public/assets/brand/falcon-{960,480,64}.webp`, `src/app/icon.png`, `src/app/apple-icon.png` |
 | `brand-src/background.mp4` (5 s, 1080p, 10-bit HEVC, 42 Mbps, with audio) | `bash scripts/encode-bg.sh` (needs ffmpeg) | `public/assets/bg/bg-{1080,720}.{webm,mp4}` + `bg-poster.webp` — 10 s ping-pong loop, hue −40° toward brand green, 8-bit, silent; 1.4–4.7 MB each |
 
-`public/assets/Logo.png` is a leftover copy of the original (unused by the site); safe to delete.
+`public/assets/Logo.png` is a leftover copy of the previous logo (unused by the site); safe to delete.
 
 **Higgsfield:** one image generated (network-core hero poster, 0.25 credits), since retired when the crest became the hero; its prompt is kept in `assets.json`. Balance 2,999.75 of 3,000. Standing policy: drafts cheap, confirm before any video/3D/batch job, report spend after each run. Price checks done so far (`get_cost`, free): gpt_image_2_5 ≈ 0.25/image, recraft ≈ 1.25, seedance_2_0_mini 5 s 720p ≈ 5, hunyuan3d v3.1 std ≈ 7, meshy text-to-3D ≈ 25, seedance_2_5 5 s ≈ 35.
 
